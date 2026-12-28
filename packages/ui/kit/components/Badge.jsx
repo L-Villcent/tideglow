@@ -1,0 +1,1 @@
+return <span className="tg-tag" data-tone={tg.tone(props.tone ?? props.color ?? props.variant)}>{props.icon && <Icon name={props.icon} size={13} />}{props.children ?? props.label ?? props.text}</span>

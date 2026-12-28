@@ -1,0 +1,28 @@
+{
+  "name": "tideglow",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/light",
+    "packages/ui",
+    "examples/web",
+    "examples/react"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "web": "npm start -w examples/web",
+    "react": "npm run dev -w examples/react"
+  },
+  "dependencies": {
+    "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
+    "@lezer/javascript": "1.5.8",
+    "esbuild": "0.27.7",
+    "lucide-preact": "0.575.0",
+    "preact": "10.29.8",
+    "quickjs-emscripten-core": "0.32.0",
+    "sucrase": "3.35.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

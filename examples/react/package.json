@@ -1,0 +1,21 @@
+{
+  "name": "tideglow-example-react",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "tsc && vite build", "preview": "vite preview" },
+  "dependencies": {
+    "@tideglow/light": "^0.1.0",
+    "@tideglow/ui": "^0.1.0",
+    "markdown-it": "^15.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "5.9.3",
+    "vite": "^8.4.6"
+  }
+}

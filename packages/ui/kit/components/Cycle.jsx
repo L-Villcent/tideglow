@@ -1,0 +1,11 @@
+// Around and back to the start
+const items = tg.items(props, 'nodes', 'steps').slice(0, 8), n = items.length, [at, set] = useState(0)
+if (!n) return null
+const W = 460, H = n > 5 ? 330 : 290, cx = W / 2, cy = H / 2, rx = 160, ry = cy - 34, pt = (t) => [cx + rx * Math.cos(t), cy + ry * Math.sin(t)], ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n, cur = items[Math.min(at, n - 1)], deep = items.some((x) => x.text)
+const box = items.map((x, i) => { const l = tg.wrap(x.title, 7, 2), [X, Y] = pt(ang(i)); return { l, X, Y, w: Math.max(62, Math.max(...l.map(tg.wide)) * 14 + 28), h: l.length * 19 + 17 } })
+const inside = (b, x, y, m) => Math.abs(x - b.X) < b.w / 2 + m && Math.abs(y - b.Y) < b.h / 2 + m
+return <figure className="tg-flow tg-cyc">{props.title && <h4 className="tg-h">{props.title}</h4>}<div className="tg-flow-x"><svg viewBox={'0 0 ' + W + ' ' + H} width={W} height={H} role="img" aria-label={props.title ?? tg.t('cycle')}>
+  {n > 1 && items.map((_, i) => { const a = box[i], b = box[(i + 1) % n], p = []; for (let k = 0; k <= 60; k++) { const [x, y] = pt(ang(i) + ((k / 60) * 2 * Math.PI) / n); if (!inside(a, x, y, 5) && !inside(b, x, y, 9)) p.push([x, y]) } if (p.length < 2) return null; const e = p.at(-1), f = p.at(-Math.min(4, p.length)); return <g key={i} className="tg-fl-e"><path d={'M' + p.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L')} pathLength="1" fill="none" /><path className="tg-fl-h" d="M-6,-4L1,0L-6,4Z" transform={'translate(' + e[0] + ' ' + e[1] + ') rotate(' + (Math.atan2(e[1] - f[1], e[0] - f[0]) * 180) / Math.PI + ')'} /></g> })}
+  {box.map((b, i) => <g key={i} className="tg-fl-n" data-tone={items[i].tone} data-on={deep && items[i] === cur} data-go={deep} onClick={() => set(i)}><rect x={b.X - b.w / 2} y={b.Y - b.h / 2} width={b.w} height={b.h} rx={9} />{b.l.map((s, k) => <text key={k} x={b.X} y={b.Y - ((b.l.length - 1) * 19) / 2 + 5 + k * 19} textAnchor="middle">{s}</text>)}</g>)}
+  {props.center && tg.wrap(props.center, 9, 2).map((s, k) => <text key={k} className="tg-cyc-c" x={cx} y={cy + 6 + k * 22} textAnchor="middle">{s}</text>)}
+</svg></div>{cur?.text && <p className="tg-fl-t" key={at}><b>{cur.title}</b>{cur.text}</p>}</figure>

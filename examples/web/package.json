@@ -1,0 +1,10 @@
+{
+  "name": "tideglow-example-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": {
+    "@tideglow/light": "^0.1.0",
+    "@tideglow/ui": "^0.1.0"
+  }
+}

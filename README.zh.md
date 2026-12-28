@@ -1,0 +1,144 @@
+<h1 align="center">tideglow</h1>
+
+<p align="center">
+  回答从光里浮现，化为可以操作的界面。<br>
+  用于聊天软件和 agent，不限模型，不限前端框架。
+</p>
+
+<p align="center"><a href="README.md">English</a> · 中文</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/hero-dark-zh.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/hero-light-zh.gif" width="860" alt="聊天里的一个问题。光从输入框涨起，文字从光里出现，随后光分开，化为两天的行程。">
+  </picture>
+</p>
+
+模型在段落之间写一小段代码，tideglow 边写边画：图表、行程、计算器、表单、菜谱、流程图。代码在沙箱里运行，界面直接出现在对话中。
+
+## 接入
+
+```sh
+npm install @tideglow/ui @tideglow/light
+```
+
+**1. 告知模型。** 把说明加进系统提示词。约 9,000 token，内容固定，可以缓存。
+
+```ts
+import { getPrompt } from '@tideglow/ui/prompt'
+
+const system = yourPrompt + '\n\n' + getPrompt({ locale: 'zh' })
+```
+
+**2. 显示回答。** 每次传入目前为止的全文。
+
+```ts
+import { createUI } from '@tideglow/ui'
+import { createLight } from '@tideglow/light'
+
+const light = createLight({ page, composer, chat })   // 页面上已有的三个元素
+const ui = createUI({ light, onAsk: (text) => send(text) })
+
+light.on()
+const message = ui.message(el, { id })
+for await (const part of stream) message.update((text += part))
+message.update(text, { done: true })
+```
+
+Markdown 渲染、颜色、字体和保存位置都可以换成自己的，见[选项](packages/ui/README.md#options)。
+
+可以参考两个小型聊天示例，一个用原生 JavaScript，一个用 React：[examples](examples)。
+
+使用 Vite 6 或 7 时，还需要多写一行，[指明引擎文件的位置](packages/ui/README.md#files)。
+
+## 可以操作
+
+拖动滑块，数字和图表立即跟着变，不需要再请求模型。设置[保存位置](packages/ui/README.md#options)后，重新打开对话时改动仍在。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/use-dark-zh.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/use-light-zh.gif" width="860" alt="洗碗机的两个滑块：每周次数和机器价格。回本年数、节省金额和折线图立即跟着变。">
+  </picture>
+</p>
+
+<details>
+<summary>模型写出的代码</summary>
+
+```jsx
+const [week, setWeek] = useState(7)
+const [price, setPrice] = useState(2800)
+const hours = Math.round(week * 52 * 0.6)
+const save = Math.round(week * 52 * 1.9)
+const [years, total] = [Array.from({ length: 11 }, (_, i) => i + ''), Array.from({ length: 11 }, (_, i) => Math.round(save * i - price))]
+
+<Slider label="每周洗几次" min={2} max={14} value={week} onChange={setWeek} unit="次" />
+<Slider label="机器价格" min={1500} max={6000} step={100} value={price} onChange={setPrice} unit="元" />
+<Stats items={[{ label: '几年回本', value: (price / save).toFixed(1), unit: '年', tone: 'accent' }, { label: '一年省水电', value: save, unit: '元' }, { label: '一年省时间', value: hours, unit: '小时' }]} />
+<LineChart title="第几年开始赚" unit="元" labels={years} values={total} />
+```
+
+</details>
+
+## 50 多个组件
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/kit-dark-zh.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/kit-light-zh.gif" width="860" alt="依次出现：三张海报的表单、流程图、两张图表、带滑块的潮汐图、可调份数的菜谱。">
+  </picture>
+</p>
+
+| 用途 | 组件 |
+|---|---|
+| **数字** | Stats、BarChart、LineChart、PieChart、ScatterChart、Heatmap、Split、Bars、Table |
+| **时间** | Schedule、Plan、Calendar、Timeline、Timer |
+| **讲解** | Flow、Cycle、StepThrough、Tree、Layers、Quadrant、Compare、ProsCons、BeforeAfter |
+| **动手** | Slider、Stepper、Select、Tabs、Checklist、Quiz、Flashcards、Recipe |
+| **提问** | Form、Question、Ask |
+
+没有合适的组件时，模型用 SVG 和同一套控件自行绘制。也可以[添加自己的组件](packages/ui/README.md#options)。
+
+## 单独使用光
+
+`@tideglow/light` 没有依赖，也与模型无关。光充满输入框，等待时低低停在上沿，回答到达时上涨，普通文字和任意 HTML 都可以从光里出现。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/light-dark-zh.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/light-light-zh.gif" width="860" alt="输入框上的光依次变换颜色和样子：在框内、在框后、沿着边线。">
+  </picture>
+</p>
+
+```ts
+light.hint(el, '思考中')          // 等待时
+light.write(answer)               // 文字从光里出现
+light.reveal(cards)               // 任意 HTML 也可以
+```
+
+系统设为减少动态效果时，改为普通淡入。详见 [packages/light](packages/light/README.md)。
+
+## 运行模型写的代码是否安全
+
+代码接触不到所在页面。代码运行在编译成 WebAssembly 的 JavaScript 引擎里，外面是 Worker，再外面是沙箱框架：没有网络，没有存储，不能访问页面，只能描述要画什么，描述还要对照清单检查。打开链接、复制和发送都需要真人点击。[详细说明](packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
+
+## 大小和浏览器
+
+| 文件 | 大小 | 压缩后 |
+|---|---|---|
+| `@tideglow/light` | 64 KB | 25 KB |
+| `@tideglow/ui` | 519 KB | 137 KB |
+| 引擎，出现第一个界面时加载 | 1.2 MB | 404 KB |
+
+已在 Chrome 和 Edge 中检查，并用 Chrome 的手机模拟检查了窄屏和触摸。Firefox、Safari 和真实手机尚未检查。
+
+## 构建
+
+```sh
+npm ci
+npm run build
+```
+
+## 许可
+
+[MIT](LICENSE)。引擎以 [OpenBlocks UI](https://github.com/XiaoDuoYa/openblocks-ui) 的一个 MIT 提交为起点，此后已有改动。图标来自 [Lucide](https://lucide.dev)。详见 [NOTICE](packages/ui/NOTICE)。

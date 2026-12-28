@@ -1,0 +1,12 @@
+@tideglow/ui
+Copyright (c) 2026 L-Villcent. MIT, see LICENSE.
+
+engine/ is derived from OpenBlocks UI (https://github.com/XiaoDuoYa/openblocks-ui),
+commit 84c3c43, which was published under the MIT License.
+Copyright (c) 2026 XiaoDuoYa and OpenBlocks UI contributors. See engine/LICENSE,
+engine/NOTICE and engine/components/LICENSE.
+It has been changed since then. No code from later versions of OpenBlocks UI,
+which use another licence, is included.
+
+Icons are from Lucide (ISC). The licences of all packages contained in the built
+files are in dist/THIRD_PARTY_NOTICES.txt.

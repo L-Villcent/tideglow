@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tideglow</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{ "imports": { "@tideglow/light": "/tideglow/light.js", "@tideglow/ui": "/tideglow/ui.js" } }</script>
+<script type="module" src="/main.js"></script>
+
+<main class="page" id="page">
+  <div class="chat" id="chat"><div class="list" id="list"></div></div>
+  <form class="composer" id="composer">
+    <textarea id="input" placeholder="Message" aria-label="Message"></textarea>
+    <button type="button" id="clear">New chat</button>
+    <button id="send">Send</button>
+  </form>
+</main>
+
+<template id="start">
+  <div class="start">
+    <h1>What would you like to know?</h1>
+    <button>Why are there two tides a day?</button>
+    <button>How should we spend two days in Lisbon?</button>
+    <button>Is a dishwasher worth buying?</button>
+  </div>
+</template>
+</html>

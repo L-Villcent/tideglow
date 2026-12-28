@@ -1,0 +1,118 @@
+/* The look of the plain controls. Comes after the engine's own base.css and controls.css; colours and fonts are set in src/theme.ts */
+html,
+body {
+  font-family: var(--font);
+  line-height: 1.5;
+  -webkit-font-smoothing: auto;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+}
+/* Room for the shadow of the sheet, the frame cuts off whatever goes beyond it */
+#ob-root {
+  padding: 1px 1px 6px;
+}
+h1, h2, h3, h4 { letter-spacing: 0; }
+
+/* Only the outermost layer is a sheet, nested ones have no frame */
+#ob-root > :is(.ui-stack, .ui-box, .ui-row, .ui-grid):is(.ui-panel, :has(.ui-slider, .ui-chart, .ui-field, .ui-check, .tg-num, .tg-field)):not(:has(.tg-card)) {
+  padding: clamp(16px, 3.4cqw, 22px) clamp(16px, 3.6cqw, 24px) !important;
+  background: var(--panel);
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: var(--sheet-sh);
+}
+.ui-panel .ui-panel {
+  padding: 12px 0 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  border-radius: 0;
+}
+.ui-figure { background: none; padding: 0; }
+.ui-scene, .ui-pad { border-radius: 8px; }
+.ui-rule { border-color: var(--hair); }
+
+.ui-heading { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.ui-text { font-size: 14px; line-height: 1.6; }
+.ui-caption, .ui-slider > div:first-child, .ui-field > span { font-size: 13px; }
+
+/* Numbers: label above, value large */
+.ui-metric strong { font: var(--number-weight) 22px/1.2 var(--number); letter-spacing: 0; }
+.ui-metric[data-large='true'] strong { font-size: clamp(32px, 6.4cqw, 44px); line-height: 1.1; letter-spacing: -0.01em; }
+.ui-metric strong small { font: 13px/1 var(--font); }
+.ui-metric > small { font-size: 13px; }
+
+/* States: a small square and words, no coloured pill */
+.ui-badge { align-items: center; gap: 6px; padding: 0; border-radius: 0; background: none; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.ui-badge::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 2.5px; background: var(--thumb); }
+.ui-badge:is([data-tone='good'], [data-tone='warn'], [data-tone='bad'])::before { background: currentColor; }
+
+/* Buttons */
+button:hover { filter: none; }
+button:active:not(:disabled) { filter: none; }
+.ui-btn { min-height: 32px; padding: 5px 16px; border: 0; border-radius: 99px; background: var(--pill); font-weight: 600; }
+.ui-btn:hover:not(:disabled) { background: var(--press); }
+.ui-btn[data-variant='primary'] { background: var(--accent); color: var(--on-accent); box-shadow: var(--accent-shade); }
+.ui-btn[data-variant='primary']:hover:not(:disabled) { background: var(--accent); filter: brightness(1.05); }
+.ui-btn[data-variant='ghost'] { background: none; color: var(--muted); font-weight: 400; }
+.ui-btn[data-variant='ghost']:hover { background: var(--pill); color: var(--ink); }
+.ui-btn[aria-pressed='true'], .ui-btn.ui-chip[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); }
+.ui-btn.ui-chip { border-radius: 8px; padding: 4px 12px; min-height: 30px; background: var(--pill); font-weight: 400; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+button:focus-visible { box-shadow: none; }
+
+/* Segments and single choice */
+.ui-tabs, .ui-radio { gap: 0; padding: 2px; border-radius: 8px; background: var(--pill); }
+.ui-tabs button, .ui-radio button { min-height: 28px; padding: 3px 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; font-weight: 400; }
+.ui-tabs button:hover, .ui-radio button:hover { color: var(--ink); }
+.ui-tabs [aria-pressed='true'], .ui-radio [aria-pressed='true'] { background: var(--seg); color: var(--ink); box-shadow: var(--seg-sh); }
+
+/* Slider: label and value on one line, minus and plus stay quiet */
+.ui-slider { --ui-gap: 2px; }
+.ui-slider > div:first-child { align-items: baseline; }
+.ui-slider output { flex: none; font-size: 14px; font-weight: 600; }
+.ui-slider input { height: 24px; background: linear-gradient(to right, var(--accent) var(--filled), var(--rail) var(--filled)) no-repeat center / 100% 4px; border-radius: 2px; }
+.ui-slider input::-webkit-slider-thumb { width: 16px; height: 16px; border: 0; background: var(--knob); box-shadow: 0 0 0 1px var(--line), 0 1px 3px oklch(0% 0 0 / 0.22); transition: box-shadow 0.12s; }
+.ui-slider input:hover::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--line), 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent), 0 1px 3px oklch(0% 0 0 / 0.22); }
+.ui-slider button { width: 24px; height: 24px; border-radius: 6px; background: none; color: var(--muted); font-size: 15px; line-height: 1; }
+.ui-slider button:hover:not(:disabled) { background: var(--pill); color: var(--ink); }
+
+/* Text fields, selects, ticks, switches */
+input, textarea, select { border: 0; border-radius: 8px; background: var(--rail); padding: 6px 10px; font-size: 14px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
+.ui-field :is(input, textarea, select):focus { outline: 0; background: var(--bg); box-shadow: 0 0 0 1.5px var(--focus); }
+.ui-check input:not([role='switch']) { appearance: none; width: 16px; height: 16px; border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--thumb); }
+.ui-check input:not([role='switch']):checked { box-shadow: none; background: var(--brand); }
+.ui-check input:not([role='switch']):checked::before { content: ''; display: block; width: 5px; height: 9px; margin: 2px auto 0; border: solid var(--on-brand); border-width: 0 1.8px 1.8px 0; transform: rotate(42deg); }
+.ui-check [role='switch'] { width: 36px; height: 20px; background: var(--thumb); transition: background 0.2s; }
+.ui-check [role='switch']::before { width: 16px; height: 16px; margin: 2px; background: var(--knob); box-shadow: 0 1px 2px oklch(0% 0 0 / 0.2); transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.ui-check [role='switch']:checked::before { background: var(--on-brand); transform: translateX(16px); }
+
+/* Tables: only lines and spacing, alignment follows the content */
+th, td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+th { border-bottom-color: var(--line); font-weight: 600; font-size: 13px; white-space: nowrap; }
+th:last-child, td:last-child { padding-right: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* Progress, charts */
+.ui-stack progress { height: 6px; border-radius: 3px; }
+.ui-stack progress::-webkit-progress-bar { background: var(--rail); }
+.ui-stack progress::-webkit-progress-value { border-radius: 3px; }
+.ui-units i { border-radius: 2.5px; }
+.ui-chart { --chart-2: var(--c2); --chart-3: var(--c3); --chart-4: var(--c4); }
+.ui-readout b { font: var(--number-weight) 17px/1.2 var(--number); }
+.ui-plot { height: clamp(120px, 26cqw, 168px); margin: 16px 2px 30px 0; }
+.ui-plot line { stroke-dasharray: none; }
+.ui-point { box-shadow: 0 0 0 2.5px var(--panel); }
+
+@container (max-width: 430px) {
+  .ui-slider button { width: 28px; height: 28px; }
+  .ui-slider > div:last-child { gap: 6px; }
+  th, td { padding-right: 10px; }
+  .ui-tabs, .ui-radio { align-self: stretch; }
+  .ui-tabs button, .ui-radio button { flex: 1 1 auto; }
+}
+
+/* Something that brings its own dark or light ground (kit/paint.ts): words on it are read against that ground, not against the page */
+[data-ground] { color: var(--ink); }
+[data-ground] text:not([fill]) { fill: var(--ink); }

@@ -1,0 +1,2 @@
+const side = (list, kind, title) => tg.arr(list).length > 0 && <section data-kind={kind}><h4>{title}</h4><ul>{tg.arr(list).map(tg.item).map((x, i) => <li key={i}><Icon name={kind === 'good' ? 'check' : 'x'} size={15} /><span>{x.title}{x.text && <small>{x.text}</small>}</span></li>)}</ul></section>
+return <div className="tg-pc">{side(props.pros ?? props.good, 'good', props.prosTitle ?? tg.t('pros'))}{side(props.cons ?? props.bad, 'bad', props.consTitle ?? tg.t('cons'))}</div>

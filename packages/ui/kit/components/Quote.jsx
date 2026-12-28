@@ -1,0 +1,1 @@
+return <blockquote className="tg-quote"><p>{props.children ?? props.text}</p>{(props.from ?? props.author ?? props.source) && <footer>{props.from ?? props.author ?? props.source}</footer>}</blockquote>

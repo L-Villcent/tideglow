@@ -1,0 +1,19 @@
+{
+  "name": "@tideglow/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interfaces in the answers of a language model: they appear while they are written, and can be used",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/L-Villcent/tideglow.git", "directory": "packages/ui" },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/types/ui/src/index.d.ts", "default": "./dist/index.js" },
+    "./prompt": { "types": "./dist/types/ui/src/prompt.d.ts", "default": "./dist/prompt.js" },
+    "./worker.js": "./dist/worker.js",
+    "./frame.html": "./dist/frame.html"
+  },
+  "files": ["dist", "README.md", "LICENSE", "NOTICE", "engine/LICENSE", "engine/NOTICE", "engine/components/LICENSE"],
+  "peerDependencies": { "@tideglow/light": "*" },
+  "peerDependenciesMeta": { "@tideglow/light": { "optional": true } }
+}

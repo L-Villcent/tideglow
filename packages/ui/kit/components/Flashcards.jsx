@@ -1,0 +1,6 @@
+// Press to turn a card over
+const items = tg.arr(props.items ?? props.cards ?? props.data).map((c) => Array.isArray(c) ? { front: c[0], back: c[1], note: c[2] } : { front: c.front ?? c.title ?? c.word ?? c.term ?? c.q, back: c.back ?? c.text ?? c.meaning ?? c.definition ?? c.a, note: c.note ?? c.example, hint: c.hint ?? c.reading }), [s, set] = useState({ at: 0, turn: false }), at = Math.min(s.at, items.length - 1), c = items[at]
+if (!c) return null
+const go = (d) => set({ at: (at + d + items.length) % items.length, turn: false }), turn = () => set({ at, turn: !s.turn })
+return <div className="tg-fc"><div className="tg-fc-c" key={at} role="button" tabIndex={0} aria-pressed={s.turn} data-turn={s.turn} onClick={turn} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') turn() }}><div><strong>{c.front}</strong>{c.hint && <small>{c.hint}</small>}</div><div aria-hidden={!s.turn}><b>{c.back}</b>{c.note && <small>{c.note}</small>}</div></div>
+  <footer><button type="button" aria-label={tg.t('previousOne')} onClick={() => go(-1)}><Icon name="arrow-left" size={16} /></button><small>{at + 1} / {items.length}</small><button type="button" aria-label={tg.t('nextOne')} onClick={() => go(1)}><Icon name="arrow-right" size={16} /></button></footer></div>

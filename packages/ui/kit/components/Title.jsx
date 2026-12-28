@@ -1,0 +1,1 @@
+return <header className="tg-title" data-size={props.size}><h3>{props.children ?? props.title ?? props.text}</h3>{(props.note ?? props.text) && props.children !== props.text && <p>{props.note ?? props.text}</p>}</header>
