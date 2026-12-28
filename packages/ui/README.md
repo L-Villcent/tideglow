@@ -2,7 +2,11 @@
 
 Interfaces in the answers of a language model. The model writes a little code between its paragraphs, and it turns into charts, plans,
 calculators, recipes, forms and drawings, right there in the chat and while it is still being written. Works with any model and any framework.
-Not published yet.
+[See it move](https://github.com/L-Villcent/tideglow#readme).
+
+```sh
+npm install @tideglow/ui @tideglow/light
+```
 
 ```ts
 import { createUI } from '@tideglow/ui'

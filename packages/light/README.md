@@ -1,7 +1,11 @@
 # @tideglow/light
 
 Flowing light for chat composers. It fills the composer, stands low over it like a tide while people wait, and rises when the answer comes: the words come out of it.
-No dependencies, no framework, about 64 KB (25 KB gzipped). Not published yet.
+No dependencies, no framework, about 64 KB (25 KB gzipped). [See it move](https://github.com/L-Villcent/tideglow#light-on-its-own).
+
+```sh
+npm install @tideglow/light
+```
 
 ```ts
 import { createLight } from '@tideglow/light'
