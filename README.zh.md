@@ -16,6 +16,8 @@
 
 模型在段落之间写一小段代码，tideglow 边写边画：图表、行程、计算器、表单、菜谱、流程图。代码在沙箱里运行，界面直接出现在对话中。
 
+这类功能通常叫**生成式 UI（generative UI）**，ChatGPT 中的名称是 **Intelligent UI**。tideglow 是独立的开源实现，适用于任何模型，与 OpenAI 无关。
+
 ## 接入
 
 ```sh

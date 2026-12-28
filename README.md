@@ -16,6 +16,8 @@
 
 The model writes a little code between its paragraphs. tideglow draws it while it is still being written: charts, plans, calculators, forms, recipes, diagrams. All of it runs in a sandbox, right there in the chat.
 
+This is usually called **generative UI**; ChatGPT has it as **Intelligent UI**. tideglow is an independent, open-source take on the idea for any model, and has no connection with OpenAI.
+
 ## Quick start
 
 ```sh

@@ -1,8 +1,8 @@
 {
   "name": "@tideglow/ui",
   "version": "0.1.0",
-  "description": "Interfaces in the answers of a language model: they appear while they are written, and can be used",
-  "keywords": ["llm", "generative-ui", "chat", "agents", "ai", "streaming", "components", "charts", "sandbox", "quickjs"],
+  "description": "Generative UI for any model: interfaces in the answers of a language model: they appear while they are written, and can be used",
+  "keywords": ["generative-ui", "intelligent-ui", "genui", "llm", "ai", "chat", "chat-ui", "ai-agents", "streaming", "components", "charts", "sandbox", "quickjs"],
   "license": "MIT",
   "author": "L-Villcent",
   "homepage": "https://github.com/L-Villcent/tideglow#readme",
