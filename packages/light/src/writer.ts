@@ -241,9 +241,12 @@ export class Writer implements Pen {
       }
       const a = e.animate([{ opacity: 0, offset: 0 }], { duration: this.fade, easing: 'ease-in-out' });
       a.pause();
-      // Written again: it goes on where it was
+      // Written again: it goes on where it was. play() would start from the beginning if it is at its end already
       const b = this.born[at];
-      if (b !== undefined && b <= this.t) (a.currentTime = Math.min(this.t - b, this.fade)), a.play();
+      if (b !== undefined && b <= this.t) {
+        if (this.t - b >= this.fade) a.finish();
+        else (a.currentTime = this.t - b), a.play();
+      }
       this.holds.set(e, { i: at, a });
     }
     if (document.visibilityState === 'hidden') this.skip();
