@@ -1,9 +1,13 @@
-<h1 align="center">tideglow</h1>
-
 <p align="center">
-  回答从光里浮现，化为可以操作的界面。<br>
-  用于聊天软件和 agent，不限模型，不限前端框架。
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/title-dark.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/title-light.gif" width="860" alt="Tideglow">
+  </picture>
 </p>
+
+<h3 align="center">回答从光里浮现，化为可以操作的界面。</h3>
+
+<p align="center">用于聊天软件和 agent，不限模型，不限前端框架。</p>
 
 <p align="center"><a href="README.md">English</a> · 中文</p>
 
@@ -14,9 +18,9 @@
   </picture>
 </p>
 
-模型在段落之间写一小段代码，tideglow 边写边画：图表、行程、计算器、表单、菜谱、流程图。代码在沙箱里运行，界面直接出现在对话中。
+模型在段落之间写一小段代码，Tideglow 边写边画：图表、行程、计算器、表单、菜谱、流程图。代码在沙箱里运行，界面直接出现在对话中。
 
-这类功能通常叫**生成式 UI（generative UI）**，ChatGPT 中的名称是 **Intelligent UI**。tideglow 是独立的开源实现，适用于任何模型，与 OpenAI 无关。
+这类功能通常叫**生成式 UI（generative UI）**，ChatGPT 中的名称是 **Intelligent UI**。Tideglow 是独立的开源实现，适用于任何模型，与 OpenAI 无关。
 
 ## 接入
 

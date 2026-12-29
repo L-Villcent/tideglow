@@ -1,9 +1,13 @@
-<h1 align="center">tideglow</h1>
-
 <p align="center">
-  Answers that arrive as light, and turn into interfaces you can use.<br>
-  For chat apps and agents. Any model, any framework.
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/title-dark.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/title-light.gif" width="860" alt="Tideglow">
+  </picture>
 </p>
+
+<h3 align="center">Answers that arrive as light, and turn into interfaces you can use.</h3>
+
+<p align="center">For chat apps and agents. Any model, any framework.</p>
 
 <p align="center">English · <a href="README.zh.md">中文</a></p>
 
@@ -14,9 +18,9 @@
   </picture>
 </p>
 
-The model writes a little code between its paragraphs. tideglow draws it while it is still being written: charts, plans, calculators, forms, recipes, diagrams. All of it runs in a sandbox, right there in the chat.
+The model writes a little code between its paragraphs. Tideglow draws it while it is still being written: charts, plans, calculators, forms, recipes, diagrams. All of it runs in a sandbox, right there in the chat.
 
-This is usually called **generative UI**; ChatGPT has it as **Intelligent UI**. tideglow is an independent, open-source take on the idea for any model, and has no connection with OpenAI.
+This is usually called **generative UI**; ChatGPT has it as **Intelligent UI**. Tideglow is an independent, open-source take on the idea for any model, and has no connection with OpenAI.
 
 ## Quick start
 

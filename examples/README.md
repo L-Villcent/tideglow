@@ -18,7 +18,7 @@ Node 20.12 or later.
 | | |
 |---|---|
 | [`web/main.js`](web/main.js) | a whole chat in one file: light, answers, history, questions people press |
-| [`react/src/tideglow.tsx`](react/src/tideglow.tsx) | everything between React and tideglow: `useGlow`, `<Answer>`, `<Hint>`. Copy it into your app |
+| [`react/src/tideglow.tsx`](react/src/tideglow.tsx) | everything between React and Tideglow: `useGlow`, `<Answer>`, `<Hint>`. Copy it into your app |
 | [`shared/chat.mjs`](shared/chat.mjs) | the server: adds the guide to the system prompt and passes the answer on |
 
 ## With a model
