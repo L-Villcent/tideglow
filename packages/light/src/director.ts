@@ -133,6 +133,8 @@ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const mid = (r: Blob4) => [(r.l + r.r) / 2, (r.t + r.b) / 2, Math.max((r.r - r.l) / 2, 1), Math.max((r.b - r.t) / 2, 1)];
 
+/** Light that was left behind has faded after this */
+const FADE_MS = 2300;
 /** Height taken at the start; height kept free below for light while more is written; how long to wait for content that does not get drawn */
 const ROOM0 = 184;
 const ROOM = 104;
@@ -222,6 +224,8 @@ export class Director implements Lights {
   private out = false;
   /** Where light was last: still drawn while it fades */
   private spill: Blob4 | null = null;
+  /** The highest it was in the last moments: what is left up there still has to fade, also when something lower takes over */
+  private crest: { t: number; until: number } | null = null;
 
   constructor(private readonly h: DirectorHost) {
     this.m = new Motion<Q>({ ...INIT }, () => h.wake(), { sh: 0.4, vy: 1 });
@@ -801,7 +805,7 @@ export class Director implements Lights {
   }
   private dark(): void {
     this.lastTop = null;
-    this.spill = null;
+    this.spill = this.crest = null;
     this.simS = 0;
     if (!this.out) return;
     this.out = false;
@@ -887,7 +891,8 @@ export class Director implements Lights {
     if (only) return;
     if (S) this.spill = S;
     const sp = this.spill ?? near;
-    const wide = [Math.min(sp.l, box.l) - 70, Math.min(sp.t, box.t - 60) - 80, Math.max(sp.r, box.l + box.w) + 70, box.t + box.h + 10] as const;
+    if (!this.crest || sp.t <= this.crest.t || m.now > this.crest.until) this.crest = { t: sp.t, until: m.now + FADE_MS };
+    const wide = [Math.min(sp.l, box.l) - 70, Math.min(this.crest.t, box.t - 60) - 80, Math.max(sp.r, box.l + box.w) + 70, box.t + box.h + 10] as const;
     gl.draw(
       { ...both, uT: this.T, uDpr: d, uDark: +look.dark, uTop, uDp: this.wet, uK: look.k * (look.dark ? 0.86 : 1.12), cA: look.cA, cB: look.cB, cC: look.cC },
       wide,
