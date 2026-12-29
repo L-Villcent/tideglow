@@ -1,6 +1,6 @@
 {
   "name": "@tideglow/light",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Flowing light for chat composers: it waits with the user, and answers come out of it",
   "keywords": ["llm", "ai", "chat", "chat-ui", "webgl", "animation", "light", "composer", "streaming"],
   "license": "MIT",
