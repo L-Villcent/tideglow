@@ -23,6 +23,8 @@ interface Shown {
   credit?: Picture['credit']
 }
 const KINDS = /^image\/(?:png|jpeg|webp|gif)$/
+/** Used as it is: fetch of a data address is refused by a strict policy */
+const DATA = /^data:image\/(?:png|jpeg|webp|gif);base64,[\w+/=]+$/
 const read = (b: Blob): Promise<string> =>
   new Promise((ok, no) => {
     const r = new FileReader()
@@ -53,13 +55,15 @@ export class Pictures {
   private async load(a: PictureAsk): Promise<Shown | null> {
     const p = await this.find?.(a)
     if (!p) return null
+    const credit = p.credit ? { credit: p.credit } : {}
     let b = p.src
+    if (typeof b === 'string' && DATA.test(b)) return { src: b, ...credit }
     if (typeof b === 'string') {
       const r = await fetch(b, { credentials: 'omit', referrerPolicy: 'no-referrer' })
       if (!r.ok) return null
       b = await r.blob()
     }
-    return KINDS.test(b.type) ? { src: await read(b), ...(p.credit ? { credit: p.credit } : {}) } : null
+    return KINDS.test(b.type) ? { src: await read(b), ...credit } : null
   }
 }
 

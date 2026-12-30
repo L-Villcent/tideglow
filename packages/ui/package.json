@@ -1,6 +1,6 @@
 {
   "name": "@tideglow/ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Generative UI for any model: interfaces in its answers, which appear while they are written and can be used",
   "keywords": ["generative-ui", "intelligent-ui", "genui", "llm", "ai", "chat", "chat-ui", "ai-agents", "streaming", "components", "charts", "sandbox", "quickjs"],
   "license": "MIT",
