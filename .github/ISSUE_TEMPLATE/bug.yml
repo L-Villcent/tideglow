@@ -1,0 +1,28 @@
+name: Something does not work
+description: An interface that breaks, light that looks wrong, an import that fails
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: A screenshot or a short recording helps a lot.
+    validations: { required: true }
+  - type: textarea
+    id: answer
+    attributes:
+      label: The answer of the model
+      description: If an interface is broken, paste what the model wrote, with the fence. Take out anything private first.
+      render: markdown
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: '@tideglow/ui 0.2.1, @tideglow/light 0.1.2'
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Browser, system, framework
+      placeholder: Chrome 140 on Windows 11, React 19 with Vite 8
+    validations: { required: true }

@@ -1,0 +1,14 @@
+name: An idea
+description: A component, a look, an option, a framework
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Say what people ask in your chat, and what the answer should let them do.
+    validations: { required: true }
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?
