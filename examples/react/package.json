@@ -5,7 +5,7 @@
   "scripts": { "dev": "vite", "build": "tsc && vite build", "preview": "vite preview" },
   "dependencies": {
     "@tideglow/light": "^0.1.0",
-    "@tideglow/ui": "^0.1.0",
+    "@tideglow/ui": "^0.2.0",
     "markdown-it": "^15.2.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

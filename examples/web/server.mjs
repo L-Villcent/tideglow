@@ -9,6 +9,7 @@ const FILES = {
   '/style.css': [new URL('../shared/style.css', import.meta.url), 'text/css'],
   '/tideglow/light.js': [new URL(import.meta.resolve('@tideglow/light')), 'text/javascript'],
   '/tideglow/ui.js': [new URL(import.meta.resolve('@tideglow/ui')), 'text/javascript'],
+  '/tideglow/pictures.js': [new URL(import.meta.resolve('@tideglow/ui/pictures')), 'text/javascript'],
   // The engine. ui.js looks for it next to itself
   '/tideglow/worker.js': [new URL(import.meta.resolve('@tideglow/ui/worker.js')), 'text/javascript'],
 }

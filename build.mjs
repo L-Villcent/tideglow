@@ -53,6 +53,7 @@ const out = [
   { entryPoints: ['packages/ui/kit/worker.ts'], outfile: 'packages/ui/dist/worker.js', format: 'iife', external: ['fs'], define },
   { entryPoints: ['packages/ui/src/index.ts'], outfile: 'packages/ui/dist/index.js', define },
   { entryPoints: ['packages/ui/src/prompt.ts'], outfile: 'packages/ui/dist/prompt.js', loader: { '.md': 'text' } },
+  { entryPoints: ['packages/ui/src/find.ts'], outfile: 'packages/ui/dist/pictures.js' },
   { entryPoints: ['packages/light/src/index.ts'], outfile: 'packages/light/dist/index.js' },
 ]
 const used = new Set()

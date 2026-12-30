@@ -105,6 +105,20 @@ const [years, total] = [Array.from({ length: 11 }, (_, i) => i + ''), Array.from
 
 没有合适的组件时，模型用 SVG 和同一套控件自行绘制。也可以[添加自己的组件](packages/ui/README.md#options)。
 
+## 真实照片
+
+模型只写名称，照片取自维基百科和 Wikimedia Commons：只用自由许可的照片，附作者和来源，不需要密钥。默认关闭。[开启方法](packages/ui/README.md#photos)
+
+浏览器无法访问 Wikimedia 时（例如在中国大陆），可以改由服务器取照片，方法在同一处。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/photos-dark-zh.webp">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/photos-light-zh.webp" width="860" alt="三张照片并排：贝伦塔、里斯本的黄色电车、一盘葡式蛋挞。每张下面是名称和来源。">
+  </picture>
+  <br><sub>照片：<a href="https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg">Alvesgaspar</a>（CC BY-SA 3.0）、<a href="https://commons.wikimedia.org/wiki/File:Lisbon-Day3-1_(34184431096).jpg">Ajay Suresh</a>（CC BY 2.0）、<a href="https://commons.wikimedia.org/wiki/File:Pasteis_de_Belem.jpg">Mon Œil</a>（CC BY 2.0）</sub>
+</p>
+
 ## 单独使用光
 
 `@tideglow/light` 没有依赖，也与模型无关。光充满输入框，等待时低低停在上沿，回答到达时上涨，普通文字和任意 HTML 都可以从光里出现。
@@ -126,14 +140,15 @@ light.reveal(cards)               // 任意 HTML 也可以
 
 ## 运行模型写的代码是否安全
 
-代码接触不到所在页面。代码运行在编译成 WebAssembly 的 JavaScript 引擎里，外面是 Worker，再外面是沙箱框架：没有网络，没有存储，不能访问页面，只能描述要画什么，描述还要对照清单检查。打开链接、复制和发送都需要真人点击。[详细说明](packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
+代码接触不到所在页面。代码运行在编译成 WebAssembly 的 JavaScript 引擎里，外面是 Worker，再外面是沙箱框架：没有网络，没有存储，不能访问页面（开启照片后，只有照片的名称会发出），只能描述要画什么，描述还要对照清单检查。打开链接、复制和发送都需要真人点击。[详细说明](packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
 
 ## 大小和浏览器
 
 | 文件 | 大小 | 压缩后 |
 |---|---|---|
 | `@tideglow/light` | 64 KB | 25 KB |
-| `@tideglow/ui` | 519 KB | 137 KB |
+| `@tideglow/ui` | 520 KB | 138 KB |
+| 照片查找，使用时才需要 | 7 KB | 3 KB |
 | 引擎，出现第一个界面时加载 | 1.2 MB | 404 KB |
 
 已在 Chrome 和 Edge 中检查，并用 Chrome 的手机模拟检查了窄屏和触摸。Firefox、Safari 和真实手机尚未检查。

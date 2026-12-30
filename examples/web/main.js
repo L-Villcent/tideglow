@@ -1,11 +1,13 @@
 import { createLight } from '@tideglow/light'
 import { createUI, localStore } from '@tideglow/ui'
+import { wikimediaPictures } from '@tideglow/ui/pictures'
 
 const [page, chat, list, composer, input, button, clear, start] = ['page', 'chat', 'list', 'composer', 'input', 'send', 'clear', 'start'].map((id) => document.getElementById(id))
 
 const light = createLight({ page, composer, chat })
 const ui = createUI({
   light,
+  findPicture: wikimediaPictures(), // photos by name; the browser asks Wikimedia
   store: localStore(), // sliders, ticks and sent forms are still there after a reload
   onAsk(text) { // somebody pressed a question or sent a form
     if (busy) return false // not sent: it can be pressed again

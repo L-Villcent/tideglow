@@ -51,7 +51,7 @@ All of them are optional.
 |---|---|
 | `text(el, markdown)` | puts Markdown on the page. The built-in one only knows the basics |
 | `onAsk(text, info)` | sends `text` as the next message. Return `false` if it was not sent, throw an `Error` to show why. Without it, forms and questions have no buttons; use `getPrompt({ ask: false })` then |
-| `findPicture({ query, en, page })` | returns `{ src, credit }` or `null`. Pass `pictures: true` to `getPrompt` |
+| `findPicture({ query, en, page })` | returns `{ src, credit }` or `null`, see [Photos](#photos) |
 | `store` | where to keep what people did; `localStore()` is one. Default: until the page is closed |
 | `theme` | `auto` (default: from the page behind the answer), `light`, `dark` |
 | `vars` | colours and fonts, see below |
@@ -62,6 +62,36 @@ All of them are optional.
 
 `ui.set({ theme, vars, locale, words })` changes them at any time, `ui.warm()` loads the engine ahead of the first answer.
 A message has `update`, `cancel()` (show everything at once), `finished`, `errors` and `dispose()`.
+
+## Photos
+
+Places, dishes, animals and things can have a real photo. The model only writes the name, and `findPicture` finds the photo.
+One that looks in Wikipedia and Wikimedia Commons is included. It needs no key:
+
+```ts
+import { wikimediaPictures } from '@tideglow/ui/pictures'
+
+createUI({ findPicture: wikimediaPictures(), … })
+getPrompt({ locale: 'en', pictures: true })   // the model only uses photos if it is told about them
+```
+
+- Only photos under a free licence. Author, licence and source are kept with the photo: a press on it shows them. So there are hardly any film posters or book covers.
+- The name has to match. Where nothing fits, the place for the photo folds up.
+- The browser asks Wikimedia itself. The names in the answer are sent there, and nothing else of the conversation. Without `findPicture`, nothing is sent.
+
+Where browsers cannot reach Wikimedia, let your server fetch the photos:
+
+```ts
+// On the server. Say who you are, Wikimedia asks for that
+const find = wikimediaPictures({ inline: true, agent: 'MyChat/1.0 (https://my.chat)' })
+app.post('/picture', async (req, res) => res.json(await find(req.body).catch(() => null)))
+
+// In the browser
+const findPicture = (ask) =>
+  fetch('/picture', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ask) }).then((r) => r.json())
+```
+
+For photos from elsewhere, write your own `findPicture`: `src` is a `Blob` or an address that allows CORS, `credit` is `{ name, page, author, license }`.
 
 ## Colours and fonts
 
@@ -87,12 +117,13 @@ If your bundler does not find it, serve `@tideglow/ui/worker.js` and pass where 
 `worker: () => fetch('/tideglow/worker.js').then((r) => r.text())`.
 
 With a strict Content-Security-Policy, serve `@tideglow/ui/frame.html` from your own site **without** that policy (it brings a stricter one of
-its own) and pass `frame: '/tideglow/frame.html'`. The page itself needs `style-src 'unsafe-inline'`, `img-src data:` and `frame-src 'self'`.
+its own) and pass `frame: '/tideglow/frame.html'`. The page itself needs `style-src 'unsafe-inline'`, `img-src data:` and `frame-src 'self'`,
+and for photos from Wikimedia `connect-src https://*.wikipedia.org https://*.wikimedia.org`.
 
 ## Is it safe to run what a model writes?
 
 The code never touches your page. It runs in a JavaScript engine compiled to WebAssembly, inside a worker, inside a sandboxed frame without
-an origin: no network, no storage, no access to the page. It can only describe what to draw. That description is checked against a list of allowed
+an origin: no network, no storage, no access to the page. The one thing that leaves is the name of a photo, if you turned [photos](#photos) on. It can only describe what to draw. That description is checked against a list of allowed
 elements and attributes, and drawn in a frame without scripts. Links, copying and sending need a real press by a person, and forms send
 the words that can be seen, not something the code made up. Code that does not finish is stopped, and the other interfaces go on.
 

@@ -21,6 +21,8 @@ Node 20.12 or later.
 | [`react/src/tideglow.tsx`](react/src/tideglow.tsx) | everything between React and Tideglow: `useGlow`, `<Answer>`, `<Hint>`. Copy it into your app |
 | [`shared/chat.mjs`](shared/chat.mjs) | the server: adds the guide to the system prompt and passes the answer on |
 
+The trip shows two [photos](../packages/ui/README.md#photos). The page asks Wikimedia for them; take `findPicture` out if it should not.
+
 ## With a model
 
 Copy `.env.example` to `.env` and fill it in. Any server with an OpenAI-compatible `/chat/completions` will do, on the internet or on your computer.

@@ -8,7 +8,7 @@ try { process.loadEnvFile(join(import.meta.dirname, '../.env')) } catch { /* no 
 const { BASE_URL = 'https://api.openai.com/v1', API_KEY, MODEL } = process.env
 
 // This is all the model has to know. It never changes, so it can be cached
-const SYSTEM = 'You are a helpful assistant.\n\n' + getPrompt({ locale: 'en' })
+const SYSTEM = 'You are a helpful assistant.\n\n' + getPrompt({ locale: 'en', pictures: true })
 
 export async function chat(req, res) {
   const gone = new AbortController()

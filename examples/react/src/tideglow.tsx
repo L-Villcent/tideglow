@@ -1,6 +1,7 @@
 // Everything between React and tideglow. Copy this file into your app.
 import { createLight, type Light } from '@tideglow/light'
 import { createUI, localStore, type Message, type UI } from '@tideglow/ui'
+import { wikimediaPictures } from '@tideglow/ui/pictures'
 import worker from '@tideglow/ui/worker.js?url'
 import MarkdownIt from 'markdown-it'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
@@ -21,6 +22,7 @@ export function useGlow(page: Box, composer: Box, chat: Box, onAsk: (text: strin
     const ui = createUI({
       light,
       worker,
+      findPicture: wikimediaPictures(), // photos by name; the browser asks Wikimedia
       store: localStore(), // sliders, ticks and sent forms are still there after a reload
       text: (el, text) => { el.innerHTML = markdown.render(text) },
       onAsk: (text) => ask.current(text),
