@@ -107,9 +107,7 @@ const [years, total] = [Array.from({ length: 11 }, (_, i) => i + ''), Array.from
 
 ## 真实照片
 
-模型只写名称，照片取自维基百科和 Wikimedia Commons：只用自由许可的照片，附作者和来源，不需要密钥。默认关闭。[开启方法](packages/ui/README.md#photos)
-
-浏览器无法访问 Wikimedia 时（例如在中国大陆），可以改由服务器取照片，方法在同一处。
+模型写出名称，对应的真实照片就会显示，下方附来源。点开照片可以看到作者和许可。
 
 <p align="center">
   <picture>
@@ -118,6 +116,29 @@ const [years, total] = [Array.from({ length: 11 }, (_, i) => i + ''), Array.from
   </picture>
   <br><sub>照片：<a href="https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg">Alvesgaspar</a>（CC BY-SA 3.0）、<a href="https://commons.wikimedia.org/wiki/File:Lisbon-Day3-1_(34184431096).jpg">Ajay Suresh</a>（CC BY 2.0）、<a href="https://commons.wikimedia.org/wiki/File:Pasteis_de_Belem.jpg">Mon Œil</a>（CC BY 2.0）</sub>
 </p>
+
+**照片默认关闭，需要由接入者开启**，共两处：
+
+```ts
+import { wikimediaPictures } from '@tideglow/ui/pictures'
+
+getPrompt({ locale: 'zh', pictures: true })                    // 告知模型
+createUI({ findPicture: wikimediaPictures(), /* … */ })        // 查找照片
+```
+
+**照片来源可以更换。** 自带的来源是维基百科和 Wikimedia Commons：不需要密钥，只用自由许可的照片，因此电影海报和书籍封面很少。要用自己的图库、图片服务或图片搜索，自行编写这个函数即可：
+
+```ts
+const findPicture = async ({ query, en }) => {
+  const photo = await searchMyPhotos(query || en)
+  return photo && { src: photo.url, credit: { name: '我的图库', author: photo.author } }
+}
+```
+
+- 没有合适的照片时返回 `null`，照片的位置会自动收起。
+- `src` 可以是允许跨域读取（CORS）的图片地址，也可以是 `Blob`。
+- 照片的名称会发送给所选的来源。自带的来源不会发送对话的其他内容。
+- 浏览器无法访问 Wikimedia 时（例如在中国大陆），可以[由服务器取照片](packages/ui/README.md#photos)。
 
 ## 单独使用光
 

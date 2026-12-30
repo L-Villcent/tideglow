@@ -107,7 +107,7 @@ Where none of these fits, the model draws its own with SVG and the same controls
 
 ## Real photos
 
-The model writes a name, and the photo comes from Wikipedia or Wikimedia Commons: free licences only, with author and source, and no key needed. It is off until you turn it on. [How to turn it on](packages/ui/README.md#photos)
+The model writes a name, and a real photo of it appears, with its source below. A press on it shows the author and the licence.
 
 <p align="center">
   <picture>
@@ -116,6 +116,29 @@ The model writes a name, and the photo comes from Wikipedia or Wikimedia Commons
   </picture>
   <br><sub>Photos: <a href="https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg">Alvesgaspar</a> (CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:Lisbon-Day3-1_(34184431096).jpg">Ajay Suresh</a> (CC BY 2.0), <a href="https://commons.wikimedia.org/wiki/File:Pasteis_de_Belem.jpg">Mon Œil</a> (CC BY 2.0)</sub>
 </p>
+
+**Photos are off until you turn them on**, in two places:
+
+```ts
+import { wikimediaPictures } from '@tideglow/ui/pictures'
+
+getPrompt({ locale: 'en', pictures: true })                    // tell the model
+createUI({ findPicture: wikimediaPictures(), /* … */ })        // find the photos
+```
+
+**The source is yours to choose.** The one included looks in Wikipedia and Wikimedia Commons: no key, free licences only, so hardly any film posters or book covers. For your own library, a photo service or an image search, write the function yourself:
+
+```ts
+const findPicture = async ({ query, en }) => {
+  const photo = await searchMyPhotos(query || en)
+  return photo && { src: photo.url, credit: { name: 'My library', author: photo.author } }
+}
+```
+
+- Return `null` if nothing fits, and the place for the photo folds up.
+- `src` is an address that allows CORS, or a `Blob`.
+- The names of the photos go to the source you chose. The one included sends nothing else of the conversation.
+- Where browsers cannot reach Wikimedia, [your server can fetch the photos](packages/ui/README.md#photos).
 
 ## Light on its own
 
