@@ -23,6 +23,7 @@ export const en = {
   allRows: 'Show all {n} rows',
   // dates
   months: 'January February March April May June July August September October November December',
+  day: 'Day {n}',
   weekdays: 'Mon Tue Wed Thu Fri Sat Sun',
   sundayFirst: '',
   month: '{name} {y}',
@@ -117,6 +118,7 @@ export const zh: Words = {
   rating: '{v} 分，满分 5 分',
   allRows: '显示全部 {n} 行',
   months: '1 2 3 4 5 6 7 8 9 10 11 12',
+  day: '第 {n} 天',
   weekdays: '一 二 三 四 五 六 日',
   sundayFirst: '',
   month: '{y} 年 {m} 月',

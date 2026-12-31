@@ -4,10 +4,11 @@
 // a sentence) get one, held the same way.
 import type { Piece, Shape, Stop } from '../../light/src/director';
 import type { Blob4 } from '../../light/src/director';
+import type { Outside } from './cards';
 import { STRIP } from './flow';
 
 /** What comes out together */
-const PIECE = '.tg-day, .tg-op, .tg-stat, .tg-card, .tg-cmp-x, .tg-q, .tg-qz, .tg-plan-r, .tg-ch, .tg-sw, .tg-steps li, .tg-tl > li, .tg-list > li, [data-tg-slot]';
+const PIECE = '.tg-day, .tg-op, .tg-stat, .tg-card, .tg-cmp-x, .tg-q, .tg-qz, .tg-plan-r, .tg-ch, .tg-sw, .tg-steps li, .tg-tl > li, .tg-list > li, [data-tg-slot], [data-tg-part]';
 /** What may stand side by side */
 const COLUMN = '.tg-day, .tg-op, .tg-stat, .tg-card, .tg-sw-c, .tg-cmp-x, .tg-as[data-kind="pic"] > *, .tg-grid > *, .tg-pc > *';
 /** Not looked into any further */
@@ -22,6 +23,8 @@ const SPREAD_MS = 520;
 const APART_MS = 75;
 /** Pictures and drawings get a light of their own */
 const SLOT = '[data-tg-slot]';
+/** Words that stand in for a card which is there, and the shadows of its parts */
+const SPARE = '.tg-map[data-on] > .tg-map-t, [data-tg-part]';
 const CLEAR = { backgroundColor: 'transparent', color: 'transparent' };
 /** Light waits this long for a picture that has not loaded */
 const PIC_MS = 1700;
@@ -88,8 +91,15 @@ export class Reveal {
   private tall = 0;
   private room: Blob4 | null = null;
   private roomAt = 0;
+  /** Cards drawn over the frame, if there are any */
+  outside: Outside | null = null;
 
   constructor(private readonly box: HTMLElement) {}
+
+  /** Nothing is shown yet */
+  get dark(): boolean {
+    return this.hid;
+  }
 
   /** The frame exists: do not show it yet */
   hook(f: HTMLIFrameElement): void {
@@ -140,7 +150,7 @@ export class Reveal {
     const framed = new Set<Element>();
     const walk = (p: Element): void => {
       for (const el of p.children) {
-        if (held.has(el)) continue;
+        if (held.has(el) || el.matches(SPARE)) continue;
         const leaf = WHOLE.has(el.localName);
         // Out already: only what was added later is held. Bold words and code in a sentence go with the sentence
         if (this.out.has(el) || (over.has(el) && !leaf)) {
@@ -177,6 +187,7 @@ export class Reveal {
       this.out.add(el);
     }
     x.a.play();
+    if (x.el.matches('[data-tg-part]')) this.outside?.play(x.el);
     this.veils.delete(x.el);
     this.mark(x.el);
   }
@@ -310,6 +321,11 @@ export class Reveal {
     }
     return false;
   }
+  /** Waited long enough */
+  private late(el: Element): boolean {
+    const g = this.gave.get(el);
+    return !!g && performance.now() - g > PIC_MS;
+  }
   private tile(el: Element, show: boolean): void {
     const was = this.tiles.get(el);
     if (show === !was) return;
@@ -362,6 +378,11 @@ export class Reveal {
     }
     for (const el of g.homes) {
       if (!el.isConnected || bands.some((b) => b.contains(el))) continue;
+      const far = this.outside?.lit(el);
+      if (far) {
+        for (const { full, ...q } of far) if (q.r - q.l > 3 && q.b - q.t > 3) out.push({ ...q, bar: false, a: 1, wait: turn(el), ...(full === undefined ? {} : { off: () => this.late(el) || !!this.outside?.lit(el)?.every((x) => x.full !== false) }) });
+        continue;
+      }
       const r = el.getBoundingClientRect();
       if (r.width < 8 || r.height < 6) continue;
       if (painted(el)) {
@@ -392,7 +413,7 @@ export class Reveal {
   }
   private release(g: Group): void {
     const now = performance.now();
-    for (const el of g.homes) for (const e of slots(el)) this.gave.set(e, now);
+    for (const el of g.homes) for (const e of [el, ...slots(el)]) this.gave.set(e, now);
     // One more option appeared while light was on the switch: together
     for (const el of this.frames.keys())
       if (el.matches(STRIP) && g.items.some((x) => el.contains(x.el))) g.items.push(...this.items.filter((x) => el.contains(x.el) && !g.items.includes(x)));
@@ -421,7 +442,10 @@ export class Reveal {
       this.open = true;
       this.queue = [];
       this.cuts.clear();
-      for (const x of this.items.splice(0)) x.a.play();
+      for (const x of this.items.splice(0)) {
+        x.a.play();
+        if (x.el.matches('[data-tg-part]')) this.outside?.play(x.el);
+      }
       for (const a of this.frames.values()) a.play();
       this.frames.clear();
       this.veils.clear();
@@ -429,12 +453,16 @@ export class Reveal {
     if (!f) return void (this.hid = y !== null && y !== -1 && y < 0);
     if (y === null || y === -1) {
       if (this.hid) f.style.opacity = '';
+      this.outside?.hide(false);
       this.hid = false;
       f.style.maskImage = '';
       return;
     }
     const hid = y < -EDGE;
-    if (hid !== this.hid) f.style.opacity = hid ? '0' : '';
+    if (hid !== this.hid) {
+      f.style.opacity = hid ? '0' : '';
+      this.outside?.hide(hid);
+    }
     this.hid = hid;
     if (hid) return;
     const dy = f.offsetTop;

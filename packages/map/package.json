@@ -1,0 +1,22 @@
+{
+  "name": "@tideglow/map",
+  "version": "0.1.0",
+  "description": "Maps for the answers of a language model: trips, places nearby, directions, single places. OpenStreetMap without a key, AMap as an option",
+  "keywords": ["generative-ui", "llm", "ai", "chat", "maps", "openstreetmap", "maplibre", "trip-planner", "directions", "amap"],
+  "license": "MIT",
+  "author": "L-Villcent",
+  "homepage": "https://github.com/L-Villcent/tideglow/tree/main/packages/map#readme",
+  "bugs": "https://github.com/L-Villcent/tideglow/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/L-Villcent/tideglow.git", "directory": "packages/map" },
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/types/map/src/index.d.ts", "default": "./dist/index.js" },
+    "./server": { "types": "./dist/types/map/server/index.d.ts", "default": "./dist/server.js" },
+    "./node": { "types": "./dist/types/map/server/node.d.ts", "default": "./dist/node.js" },
+    "./worker.js": "./dist/worker.js"
+  },
+  "files": ["dist", "README.md", "README.zh.md", "LICENSE"],
+  "peerDependencies": { "@tideglow/ui": "^0.3.0" }
+}

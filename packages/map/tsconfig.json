@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": true, "noUncheckedIndexedAccess": true, "noUnusedLocals": true, "noUnusedParameters": true, "exactOptionalPropertyTypes": false,
+    "verbatimModuleSyntax": true, "skipLibCheck": true, "types": [], "allowImportingTsExtensions": true, "stripInternal": true,
+    "paths": { "@tideglow/ui": ["../ui/dist/types/ui/src/index.d.ts"], "@tideglow/light": ["../light/dist/index.d.ts"] },
+    "declaration": true, "emitDeclarationOnly": true, "rootDir": "..", "outDir": "dist/types"
+  },
+  "include": ["src", "server"], "exclude": ["dist", "**/*.test.ts"]
+}

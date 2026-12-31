@@ -12,6 +12,7 @@ Questions, faults and ideas are welcome as [issues](https://github.com/L-Villcen
 ```sh
 npm ci
 npm run build
+npm test
 npm run web      # a small chat with recorded answers → http://localhost:3000
 ```
 
@@ -21,6 +22,8 @@ npm run web      # a small chat with recorded answers → http://localhost:3000
 | `packages/ui/src` | what runs in the page: messages, frames, forms, photos |
 | `packages/ui/engine` | what runs the code of the model, inside the sandbox |
 | `packages/ui/kit` | the components |
+| `packages/map/src` | maps: what runs in the page |
+| `packages/map/server` | maps: what looks things up, on the server |
 | `packages/ui/prompt` | what the model is told, in English and Chinese |
 | `integrations/dsh` | the plugin for DeepSeek Harness. Has its own build and tests |
 

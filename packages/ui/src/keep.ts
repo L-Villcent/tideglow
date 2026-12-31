@@ -26,8 +26,10 @@ export interface Kept extends Saved {
   /** Running timers and blocks that never finish: only as long as the page is open */
   clocks: Map<string, Clock>
   hung: Set<string>
+  /** Block → what its cards remember */
+  cards: Record<string, Record<string, unknown>>
 }
-const fresh = (): Kept => ({ v: 1, code: '', moved: [], texts: {}, sent: {}, asked: [], tall: {}, clocks: new Map(), hung: new Set() })
+const fresh = (): Kept => ({ v: 1, code: '', moved: [], texts: {}, sent: {}, asked: [], tall: {}, clocks: new Map(), hung: new Set(), cards: {} })
 
 /** Short, stable, not secret */
 export function hash(s: string): string {
@@ -85,7 +87,7 @@ export class Keep {
     for (const id of this.due) {
       const k = this.all.get(id)
       if (!k) continue
-      const { clocks: _c, hung: _h, ...saved } = k
+      const { clocks: _c, hung: _h, cards: _k, ...saved } = k
       try {
         this.store?.save(id, saved)
       } catch {

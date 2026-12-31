@@ -52,6 +52,7 @@ All of them are optional.
 | `text(el, markdown)` | puts Markdown on the page. The built-in one only knows the basics |
 | `onAsk(text, info)` | sends `text` as the next message. Return `false` if it was not sent, throw an `Error` to show why. Without it, forms and questions have no buttons; use `getPrompt({ ask: false })` then |
 | `findPicture({ query, en, page })` | returns `{ src, credit }` or `null`, see [Photos](#photos) |
+| `maps` | maps, from [@tideglow/map](https://github.com/L-Villcent/tideglow/tree/main/packages/map) |
 | `store` | where to keep what people did; `localStore()` is one. Default: until the page is closed |
 | `theme` | `auto` (default: from the page behind the answer), `light`, `dark` |
 | `vars` | colours and fonts, see below |
@@ -93,6 +94,11 @@ const findPicture = (ask) =>
 
 For photos from elsewhere, write your own `findPicture`: `src` is a `Blob` or an address that allows CORS, `credit` is `{ name, page, author, license }`.
 
+## Maps
+
+Trips on a map, places nearby and directions are a package of their own, [@tideglow/map](https://github.com/L-Villcent/tideglow/tree/main/packages/map): `createUI({ maps })`
+and `getPrompt({ maps: true })`. Without it, the model is not told about them.
+
 ## Colours and fonts
 
 ```ts
@@ -123,7 +129,7 @@ and for photos from Wikimedia `connect-src https://*.wikipedia.org https://*.wik
 ## Is it safe to run what a model writes?
 
 The code never touches your page. It runs in a JavaScript engine compiled to WebAssembly, inside a worker, inside a sandboxed frame without
-an origin: no network, no storage, no access to the page. The one thing that leaves is the name of a photo, if you turned [photos](#photos) on. It can only describe what to draw. That description is checked against a list of allowed
+an origin: no network, no storage, no access to the page. Only the names of photos and places leave it, if you turned [photos](#photos) or [maps](#maps) on. It can only describe what to draw. That description is checked against a list of allowed
 elements and attributes, and drawn in a frame without scripts. Links, copying and sending need a real press by a person, and forms send
 the words that can be seen, not something the code made up. Code that does not finish is stopped, and the other interfaces go on.
 

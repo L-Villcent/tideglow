@@ -142,3 +142,27 @@ tg.wrap = (s, max, most = 3) => {
 /** Which item is meant: by number or by name */
 tg.find = (list, v, key = 'title') => (v == null ? -1 : typeof v === 'number' ? v : list.findIndex((x) => x[key] === v || x.id === v || x.value === v))
 tg.hue = (i) => 'var(--c' + ((i % 6) + 1) + ')'
+/** Trip, Nearby, Directions, Place: whatever way they were written becomes one form in data-tg-map, drawn by the map outside of the frame.
+ * Without a map the names stay as a list */
+tg.cut = (x, n) => { const s = x == null || typeof x === 'object' ? '' : String(x).replace(/\s+/g, ' ').trim(); return s ? s.slice(0, n) : undefined }
+/** How long to stay, in minutes: 90, '90 min', '1.5 hours', '1 h 30 min', '1 小时 30 分' */
+tg.mins = (v) => {
+  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? Math.min(1440, Math.round(v)) : undefined
+  const s = String(v ?? ''), h = /([\d.]+)\s*(?:个)?(?:小时|h)/i.exec(s), m = /([\d.]+)\s*(?:分|m)/i.exec(s)
+  if (h || m) return Math.min(1440, Math.round((h ? +h[1] * 60 : 0) + (m ? +m[1] : 0) + (h && /半/.test(s) ? 30 : 0)))
+  if (/半\s*(?:个)?小时|half an hour/i.test(s)) return 30
+  if (/^an hour/i.test(s.trim())) return 60
+  return /^\s*[\d.]+\s*$/.test(s) ? Math.min(1440, Math.round(+s)) : undefined
+}
+tg.go = (v) => { const s = String(v ?? '').toLowerCase(); return /骑|bik|cycl/.test(s) ? 'bike' : /地铁|公交|公共|巴士|火车|电车|transit|metro|subway|tube|bus|train|rail|tram/.test(s) ? 'transit' : /车|\bcar|driv|taxi/.test(s) ? 'car' : /走|步|徒|walk|foot|hik/.test(s) ? 'foot' : undefined }
+tg.spot = (o, city) => {
+  if (o == null || typeof o === 'boolean') return null
+  if (typeof o !== 'object') return tg.cut(o, 80) ? { name: tg.cut(o, 80), city: tg.cut(city, 40) } : null
+  const name = tg.cut(o.name ?? o.title ?? o.place ?? o.label, 80)
+  if (!name) return null
+  const tag = tg.cut(o.tag ?? o.type ?? o.badge, 48), kind = String(o.kind ?? o.group ?? o.category ?? o.tag ?? o.type ?? '').toLowerCase()
+  return { name, local: tg.cut(o.local ?? o.native ?? o.original ?? o.en, 80), city: tg.cut(o.city ?? city, 40), text: tg.cut(o.text ?? o.note ?? o.desc ?? o.description, 160), stay: tg.mins(o.stay ?? o.duration ?? o.minutes), tag, hours: tg.cut(o.hours ?? o.open, 40), page: tg.cut(o.page, 500), kind: /咖啡|甜品|茶|饮|cafe|café|coffee|\btea\b|dessert|bakery/.test(kind) ? 'cafe' : /吃|餐|饭|面|菜|食|料理|寿司|\beat|food|restaurant|dining|\bbar\b/.test(kind) ? 'eat' : 'see', wip: o.wip ? 1 : undefined }
+}
+tg.map = (props, spec, rows) => <figure className="tg-map" data-tg-map={JSON.stringify({ ...spec, title: tg.cut(props.title, 60), wip: props.wip ? 1 : undefined })} data-kind={spec.kind}>
+  <div className="tg-map-t">{props.title && <h4 className="tg-h">{props.title}</h4>}{rows.filter((g) => g.list.length).map((g, i) => <div key={i}>{g.name && <small>{g.name}</small>}<ol>{g.list.map((x, k) => <li key={k}><b>{x.name}</b>{x.text && <span>{x.text}</span>}</li>)}</ol></div>)}</div>
+</figure>

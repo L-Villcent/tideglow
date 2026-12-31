@@ -1,6 +1,7 @@
 // @tideglow/ui: interfaces in the answers of a language model.
 import type { Light } from '@tideglow/light'
 import type { Choices } from '../engine/core/types'
+import type { Cards } from './cards'
 import { groundBehind, onPageChange, resolve, sideOf } from './host'
 import { Keep, type Store } from './keep'
 import { Message, type AskInfo, type Look, type MessageHost, type MessageOptions } from './message'
@@ -11,6 +12,7 @@ import { sandboxWorker } from './sandbox'
 import { themeCss, varsFor, type OwnVars } from './theme'
 import { wordsFor, type Words } from './words'
 
+export type { CardLayer, Cards, CardShape, CardsPort, Outside } from './cards'
 export type { Answer } from './form'
 export type { Saved, Store } from './keep'
 export { localStore } from './keep'
@@ -41,6 +43,8 @@ export interface UIOptions extends Settings {
   onAsk?: (text: string, info: AskInfo) => unknown
   /** Finds pictures by name. Without it, places for pictures fold up */
   findPicture?: FindPicture
+  /** Maps: `createMaps()` of @tideglow/map. Without it, places and routes are shown as a list of names */
+  maps?: Cards
   /** Default: a new tab */
   openLink?: (url: string) => void
   /** A timer has run out */
@@ -112,6 +116,7 @@ export function createUI(options: UIOptions = {}): UI {
     keep,
     pictures,
     components: options.components,
+    cards: options.maps,
     onAsk: options.onAsk,
     get words() { return words },
     get locale() { return locale() },

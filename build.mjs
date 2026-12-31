@@ -1,7 +1,7 @@
-// npm ci && node build.mjs            → packages/light/dist, packages/ui/dist (index.js, worker.js, frame.html, prompt.js)
+// npm ci && node build.mjs            → dist in packages/light, packages/ui (index.js, worker.js, frame.html, prompt.js) and packages/map
 import { build, transform } from 'esbuild'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -45,6 +45,8 @@ const guest = (await transform(['engine/components/controls.jsx', 'engine/compon
 const kitCode = (await transform(kitSource, squeeze)).code
 const css = (await transform(['engine/components/base.css', 'engine/components/controls.css', 'kit/base.css', 'kit/parts.css', 'kit/more.css'].map(text).join('\n'), { loader: 'css', minify: true })).code
 
+const cssText = { name: 'css', setup: (b) => b.onLoad({ filter: /packages.map.src.*\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true })).code, loader: 'text' })) }
+
 mkdirSync(join(HERE, 'dist'), { recursive: true })
 const plain = process.argv.includes('--plain')
 export const common = { absWorkingDir: HERE, bundle: true, target: 'es2022', format: 'esm', minify: !plain, legalComments: 'none', charset: 'utf8', plugins: [icons], logLevel: 'warning' }
@@ -55,26 +57,35 @@ const out = [
   { entryPoints: ['packages/ui/src/prompt.ts'], outfile: 'packages/ui/dist/prompt.js', loader: { '.md': 'text' } },
   { entryPoints: ['packages/ui/src/find.ts'], outfile: 'packages/ui/dist/pictures.js' },
   { entryPoints: ['packages/light/src/index.ts'], outfile: 'packages/light/dist/index.js' },
+  // MapLibre is a file of its own, loaded with the first map
+  { entryPoints: { index: 'packages/map/src/index.ts' }, outdir: 'packages/map/dist', splitting: true, chunkNames: 'maplibre-[hash]', loader: { '.css': 'text' }, plugins: [cssText] },
+  { entryPoints: ['node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'], outfile: 'packages/map/dist/worker.js', format: 'iife' },
+  { entryPoints: { server: 'packages/map/server/index.ts', node: 'packages/map/server/node.ts' }, outdir: 'packages/map/dist', external: ['node:*'] },
 ]
-const used = new Set()
+rmSync(join(HERE, 'packages/map/dist'), { recursive: true, force: true })
+const used = { ui: new Set(['lucide-preact']), map: new Set() }
 for (const o of out) {
   const { metafile } = await build({ ...common, ...o, metafile: true })
-  if (o.outfile.startsWith('packages/ui')) for (const f of Object.keys(metafile.inputs)) { const m = /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f); if (m) used.add(m[1]) }
-  const b = readFileSync(join(HERE, o.outfile))
-  console.log(o.outfile, b.length, 'gzip', gzipSync(b).length)
+  const mine = used[/^packages\/(\w+)/.exec(o.outfile ?? o.outdir)[1]]
+  if (mine) for (const f of Object.keys(metafile.inputs)) { const m = /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f); if (m) mine.add(m[1]) }
+  for (const f of Object.keys(metafile.outputs)) { const b = readFileSync(join(HERE, f)); console.log(f, b.length, 'gzip', gzipSync(b).length) }
 }
 // Types
 const tsc = join(HERE, 'node_modules/typescript/bin/tsc')
-for (const p of ['light', 'ui']) execFileSync(process.execPath, [tsc, '-p', join(HERE, 'packages', p)], { stdio: 'inherit' })
-// Licences of everything that ended up in the files of packages/ui
-used.add('lucide-preact')
-const notices = [...used].sort().map((n) => {
-  const dir = join(HERE, 'node_modules', n), p = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')), f = readdirSync(dir).find((x) => /^licen[cs]e/i.test(x))
-  if (!f) throw new Error('no licence text: ' + n)
-  return `${n} ${p.version} · ${p.license}\n\n${readFileSync(join(dir, f), 'utf8').trim()}\n`
-})
-writeFileSync(join(HERE, 'packages/ui/dist/THIRD_PARTY_NOTICES.txt'), notices.join('\n' + '-'.repeat(80) + '\n\n'))
-console.log('licences of', [...used].sort().join(', '))
+for (const p of ['light', 'ui', 'map']) execFileSync(process.execPath, [tsc, '-p', join(HERE, 'packages', p)], { stdio: 'inherit' })
+// Licences of everything that ended up in the files of a package. This one has its licence only in its source
+const MIT = (who) => `The MIT License\n\nCopyright (c) ${who}\n\n` + readFileSync(join(HERE, 'LICENSE'), 'utf8').replace(/\r\n/g, '\n').replace(/^[\s\S]*?\n(?=Permission)/, '')
+const NO_FILE = { 'qrcode-generator': MIT('2009 Kazuhiko Arase') }
+for (const [p, names] of Object.entries(used)) {
+  const notices = [...names].sort().map((n) => {
+    const dir = join(HERE, 'node_modules', n), j = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')), f = readdirSync(dir).find((x) => /^licen[cs]e/i.test(x))
+    const text = f ? readFileSync(join(dir, f), 'utf8') : NO_FILE[n]
+    if (!text) throw new Error('no licence text: ' + n)
+    return `${n} ${j.version} · ${j.license}\n\n${text.trim()}\n`
+  })
+  writeFileSync(join(HERE, `packages/${p}/dist/THIRD_PARTY_NOTICES.txt`), notices.join('\n' + '-'.repeat(80) + '\n\n'))
+  console.log(p, 'licences of', [...names].sort().join(', '))
+}
 const { frameHTML } = await import(pathToFileURL(join(HERE, 'packages/ui/src/frame-html.mjs')))
 writeFileSync(join(HERE, 'packages/ui/dist/frame.html'), frameHTML('tideglow'))
 console.log('components', Object.keys(kit).length)

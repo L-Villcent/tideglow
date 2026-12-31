@@ -157,6 +157,29 @@ const findPicture = async ({ query, en }) => {
 - The names of the photos go to the source you chose. The one included sends nothing else of the conversation.
 - Where browsers cannot reach Wikimedia, [your server can fetch the photos](packages/ui/README.md#photos).
 
+## Maps
+
+The model writes the names of places. A map appears with the route, how long each part takes and when to be where; drag along the day and the map follows. Also: what is good nearby, how to get there, where a place is.
+
+```sh
+npm install @tideglow/map
+```
+
+It works with OpenStreetMap, without a key. **Maps are off until you turn them on**, in three places:
+
+```ts
+import { createMaps } from '@tideglow/map'
+import { mapServer, openStreetMap } from '@tideglow/map/server'
+
+const maps = mapServer({ osm: openStreetMap({ app: 'MyChat/1.0 (https://my.chat)' }) })   // on your server, at /api/maps
+createUI({ maps: createMaps({ server: '/api/maps' }), /* … */ })                          // in the page
+getPrompt({ locale: 'en', maps: true })                                                   // tell the model
+```
+
+- Positions, distances and times are looked up. The model cannot make them up.
+- The public services are run on donations and allow one request a second. [Read their rules first](packages/map/README.md#the-public-services); for more people, use servers of your own.
+- For mainland China, [AMap (高德)](packages/map/README.md#mainland-china) can be added with a key of your own: ratings, prices, opening hours, metro and traffic.
+
 ## Light on its own
 
 `@tideglow/light` has no dependencies and knows nothing about models. It fills the message box, stands low while people wait, and rises with plain text and any HTML.
@@ -178,7 +201,7 @@ People who ask their system for less motion get plain fades. More in [packages/l
 
 ## Is it safe to run what a model writes?
 
-The code never touches your page. It runs in a JavaScript engine compiled to WebAssembly, inside a worker, inside a sandboxed frame: no network, no storage, no access to the page. The one thing that leaves is the name of a photo, if you turned photos on. It can only describe what to draw, and that is checked against a list. Links, copying and sending need a real press by a person. [More about this](packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
+The code never touches your page. It runs in a JavaScript engine compiled to WebAssembly, inside a worker, inside a sandboxed frame: no network, no storage, no access to the page. Only the names of photos and places leave it, if you turned photos or maps on. It can only describe what to draw, and that is checked against a list. Links, copying and sending need a real press by a person. [More about this](packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
 
 ## Size and browsers
 
@@ -187,6 +210,7 @@ The code never touches your page. It runs in a JavaScript engine compiled to Web
 | `@tideglow/light` | 64 KB | 25 KB |
 | `@tideglow/ui` | 520 KB | 138 KB |
 | Its photo finder, if you use it | 7 KB | 3 KB |
+| `@tideglow/map`, if you use it | 167 KB | 59 KB |
 | Its engine, loaded with the first interface | 1.2 MB | 404 KB |
 
 Checked in Chrome and Edge, and at phone size with touch in Chrome's device emulation. Firefox, Safari and real phones have not been checked yet.

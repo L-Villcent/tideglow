@@ -1,6 +1,7 @@
 // One block of an answer: its frame, how it comes out of the light, what can be done in it, and what is shown when it does not run.
 import type { Blob4, Lights, Piece, Place, Show, Stop } from '@tideglow/light'
 import type { BlockInput } from '../engine/core/types'
+import type { CardLayer, Cards, CardsPort } from './cards'
 import { settleClocks, turnClock } from './clock'
 import { Flow } from './flow'
 import { lockForm, readForm, rewriteText, type Answer } from './form'
@@ -9,7 +10,7 @@ import type { Kept } from './keep'
 import { creditOf, fillPictures, zoom, type Pictures } from './pictures'
 import { relay } from './relay'
 import { Reveal } from './reveal'
-import type { Vars } from './theme'
+import type { Side, Vars } from './theme'
 import type { Words } from './words'
 
 // The frame is a little larger than its place, so shadows have room
@@ -30,6 +31,11 @@ export interface PartHost {
   readonly words: Words
   readonly vars: Vars
   readonly pictures: Pictures
+  readonly side: Side
+  readonly locale: string
+  readonly cards: Cards | undefined
+  /** Written since the page was opened */
+  readonly fresh: boolean
   readonly canAsk: boolean
   touch(): void
   /** true: sent; false: the host said no; text: why it failed */
@@ -51,6 +57,9 @@ export class Part implements Place {
   private show: Show | null = null
   private bar: HTMLElement | null = null
   private note: HTMLElement | null = null
+  private cards: CardLayer | null = null
+  /** Being made for this document */
+  private carding: Document | null = null
   private glideTimer: ReturnType<typeof setTimeout> | undefined
   private growTimer: ReturnType<typeof setTimeout> | undefined
   /** When the picture last changed, when the code was complete */
@@ -144,6 +153,7 @@ export class Part implements Place {
       if (!this.painted || first) this.refill(doc)
       // Nothing new, only back in view: no entrances
       if (first) for (const a of doc.getAnimations()) a.finish()
+      this.card(doc, f)
       this.reveal?.hold(doc)
       this.painted = performance.now()
       this.flow.step(root, !first && motionOn())
@@ -154,9 +164,42 @@ export class Part implements Place {
     new MutationObserver(drawn).observe(root, { childList: true, subtree: true })
     drawn()
   }
+  /** Put cards over their places, or tell those there are that the places have changed */
+  private card(doc: Document, f: HTMLIFrameElement): void {
+    const { cards } = this.host
+    if (!cards) return
+    if (this.cards && this.carding === doc) return this.cards.sync()
+    if (this.carding === doc || !doc.querySelector(cards.places)) return
+    this.carding = doc
+    if (this.cards) return this.cards.move(this.port(doc, f))
+    const put = (layer: CardLayer): void => {
+      if (this.carding !== doc || f !== this.frame) return layer.dispose()
+      this.cards = layer
+      const r = this.reveal
+      if (!r) return void setTimeout(() => this.sized(), 300)
+      r.outside = layer
+      layer.hide(r.dark)
+      r.hold(doc)
+      this.painted = performance.now()
+    }
+    const made = cards.open(this.port(doc, f), !!this.reveal)
+    if (made instanceof Promise) made.then(put, () => (this.carding = null))
+    else put(made)
+  }
+  private port(doc: Document, frame: HTMLIFrameElement): CardsPort {
+    const { host } = this
+    return {
+      part: this.part, frame, doc, locale: host.locale, fresh: host.fresh, kept: (host.kept.cards[this.bid] ??= {}),
+      get motion() { return motionOn() },
+      look: () => ({ side: host.side, vars: host.vars }),
+      picture: (ask) => host.pictures.get(ask),
+      open: (url) => this.link(url),
+    }
+  }
   /** Theme or words changed */
   look(): void {
     if (this.doc) lendFonts(this.doc, this.host.vars)
+    this.cards?.look()
   }
   private sized(): void {
     const f = this.frame
@@ -182,6 +225,8 @@ export class Part implements Place {
     clearTimeout(this.growTimer)
     this.part.classList.remove('glide')
     this.flow.clear()
+    this.cards?.dispose()
+    this.cards = this.carding = null
     this.ro?.disconnect()
     this.ro = this.frame = null
     this.painted = 0
@@ -401,6 +446,7 @@ export class Part implements Place {
     this.show = null
     this.reveal?.end()
     this.reveal = null
+    this.cards?.free()
     this.box.style.overflow = this.box.style.height = ''
     if (!this.writing) this.calm()
     this.sized()

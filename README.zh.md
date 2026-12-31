@@ -157,6 +157,29 @@ const findPicture = async ({ query, en }) => {
 - 照片的名称会发送给所选的来源。自带的来源不会发送对话的其他内容。
 - 浏览器无法访问 Wikimedia 时（例如在中国大陆），可以[由服务器取照片](packages/ui/README.md#photos)。
 
+## 地图
+
+模型写出地点的名称，对应的地图就会显示：路线、每段要多久、几点到哪里。沿时间条拖动，地图随之移动。另有附近的地点、怎么去、在哪里。
+
+```sh
+npm install @tideglow/map
+```
+
+默认使用 OpenStreetMap，不需要密钥。**地图默认关闭，需要由接入者开启**，共三处：
+
+```ts
+import { createMaps } from '@tideglow/map'
+import { mapServer, openStreetMap } from '@tideglow/map/server'
+
+const maps = mapServer({ osm: openStreetMap({ app: 'MyChat/1.0 (https://my.chat)' }) })   // 服务器，地址为 /api/maps
+createUI({ maps: createMaps({ server: '/api/maps' }), /* … */ })                          // 页面
+getPrompt({ locale: 'zh', maps: true })                                                   // 告知模型
+```
+
+- 位置、距离和时间都由服务查出，不由模型编写。
+- 公共服务靠捐助运行，每秒只允许一次请求。[先读使用规则](packages/map/README.zh.md#公共服务的使用规则)，用户较多时改用自己的服务器。
+- 中国大陆可以[另接高德](packages/map/README.zh.md#中国大陆接入高德)，使用自己的 Key，增加评分、人均、营业时间、地铁和路况。
+
 ## 单独使用光
 
 `@tideglow/light` 没有依赖，也与模型无关。光充满输入框，等待时低低停在上沿，回答到达时上涨，普通文字和任意 HTML 都可以从光里出现。
@@ -178,7 +201,7 @@ light.reveal(cards)               // 任意 HTML 也可以
 
 ## 运行模型写的代码是否安全
 
-代码接触不到所在页面。代码运行在编译成 WebAssembly 的 JavaScript 引擎里，外面是 Worker，再外面是沙箱框架：没有网络，没有存储，不能访问页面（开启照片后，只有照片的名称会发出），只能描述要画什么，描述还要对照清单检查。打开链接、复制和发送都需要真人点击。[详细说明](packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
+代码接触不到所在页面。代码运行在编译成 WebAssembly 的 JavaScript 引擎里，外面是 Worker，再外面是沙箱框架：没有网络，没有存储，不能访问页面（开启照片或地图后，只有照片和地点的名称会发出），只能描述要画什么，描述还要对照清单检查。打开链接、复制和发送都需要真人点击。[详细说明](packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
 
 ## 大小和浏览器
 
@@ -187,6 +210,7 @@ light.reveal(cards)               // 任意 HTML 也可以
 | `@tideglow/light` | 64 KB | 25 KB |
 | `@tideglow/ui` | 520 KB | 138 KB |
 | 照片查找，使用时才需要 | 7 KB | 3 KB |
+| `@tideglow/map`，使用时才需要 | 167 KB | 59 KB |
 | 引擎，出现第一个界面时加载 | 1.2 MB | 404 KB |
 
 已在 Chrome 和 Edge 中检查，并用 Chrome 的手机模拟检查了窄屏和触摸。Firefox、Safari 和真实手机尚未检查。

@@ -3,6 +3,7 @@ import type { Light, Writing } from '@tideglow/light'
 import { limits, parseMessage } from '../engine/core/parse'
 import type { Choices } from '../engine/core/types'
 import { createRenderer } from '../engine/web/index'
+import type { Cards } from './cards'
 import type { Answer } from './form'
 import { hash, type Keep, type Kept } from './keep'
 import { Part, type PartHost } from './part'
@@ -34,6 +35,7 @@ export interface MessageHost {
   readonly words: Words
   readonly locale: string
   readonly components: Record<string, string> | undefined
+  readonly cards: Cards | undefined
   readonly onAsk: ((text: string, info: AskInfo) => unknown) | undefined
   pool(): Promise<Pool>
   look(el: Element): Look
@@ -68,6 +70,8 @@ export class Message {
   private starting = false
   private gone = false
   private live: boolean
+  /** Has been written while it was shown */
+  private fresh = false
   private markdown = ''
   private told = false
   private queued = false
@@ -84,14 +88,14 @@ export class Message {
   /** @internal Use `ui.message()` */
   constructor(readonly el: HTMLElement, private readonly o: MessageOptions, private readonly host: MessageHost) {
     this.kept = host.keep.of(o.id)
-    this.live = !!o.live
+    this.live = this.fresh = !!o.live
     host.watch(this)
   }
 
   /** All text so far, every time there is more. Without `done: true` it counts as still being written */
   update(markdown: string, { done = false }: { done?: boolean } = {}): void {
     if (this.gone) return
-    if (!done) this.live = true
+    if (!done) this.live = this.fresh = true
     if (this.told && markdown !== this.markdown) this.told = false
     this.markdown = markdown
     this.told = done
@@ -149,7 +153,7 @@ export class Message {
     const code = this.told ? hash(all.map((p) => (p.kind === 'block' ? p.code : '')).join('\0')) : ''
     if (code && this.kept.code !== code) {
       // Kept for another text: none of it fits
-      if (this.kept.code) Object.assign(this.kept, { moved: [], texts: {}, sent: {}, asked: [], tall: {} })
+      if (this.kept.code) Object.assign(this.kept, { moved: [], texts: {}, sent: {}, asked: [], tall: {}, cards: {} })
       this.kept.code = code
     }
     let n = 0
@@ -201,6 +205,10 @@ export class Message {
     get kept() { return m.kept },
     get words() { return m.host.words },
     get vars() { return m.host.look(m.el).vars },
+    get side() { return m.host.look(m.el).side },
+    get locale() { return m.host.locale },
+    get cards() { return m.host.cards },
+    get fresh() { return m.fresh },
     get pictures() { return m.host.pictures },
     get canAsk() { return !!m.host.onAsk },
     touch: () => m.host.keep.touch(m.o.id),

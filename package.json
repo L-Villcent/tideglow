@@ -5,11 +5,13 @@
   "workspaces": [
     "packages/light",
     "packages/ui",
+    "packages/map",
     "examples/web",
     "examples/react"
   ],
   "scripts": {
     "build": "node build.mjs",
+    "test": "node packages/map/test.mjs",
     "web": "npm start -w examples/web",
     "react": "npm run dev -w examples/react"
   },
@@ -18,7 +20,9 @@
     "@lezer/javascript": "1.5.8",
     "esbuild": "0.27.7",
     "lucide-preact": "0.575.0",
+    "maplibre-gl": "6.23.1",
     "preact": "10.29.8",
+    "qrcode-generator": "2.0.4",
     "quickjs-emscripten-core": "0.32.0",
     "sucrase": "3.35.1"
   },
