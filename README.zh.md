@@ -192,6 +192,13 @@ getPrompt({ locale: 'zh', maps: true })                                         
 
 推导逐步播放，字母移动到各自的新位置。公式可以直接使用：拖动一个量，结果随之变化，也可以改求其他任何一个。图像显示每个字母的作用。正文里的 LaTeX 同样会排版。
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/math-dark-zh.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/math-light-zh.gif" width="860" alt="求根公式一步步推出来，字母移动到新的位置。房贷：拖动利率，月供跟着变；再反过来，由月供求贷款总额。阻尼振动：拖动滑块，曲线跟着变。">
+  </picture>
+</p>
+
 ```sh
 npm install @tideglow/math
 ```

@@ -192,6 +192,13 @@ getPrompt({ locale: 'en', maps: true })                                         
 
 A derivation plays step by step, and its letters move to where they go. A formula can be used: move one quantity and the result follows, or ask for any of the others. A graph shows what each letter does. LaTeX in ordinary text is typeset as well.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/math-dark.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/math-light.gif" width="860" alt="The quadratic formula is derived step by step, its letters moving into place. A loan: the interest is moved and the monthly payment follows, then the loan is worked out from the payment. A damped swing: sliders change its curve.">
+  </picture>
+</p>
+
 ```sh
 npm install @tideglow/math
 ```

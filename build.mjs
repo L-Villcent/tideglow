@@ -81,6 +81,8 @@ const typed = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) 
   if (f.isDirectory()) typed(at)
   else if (f.name.endsWith('.d.ts')) writeFileSync(at, readFileSync(at, 'utf8').replace(/(\bfrom |\bimport\()(['"])(\.[^'"]*)\2/g, (_, a, q, to) => a + q + (existsSync(join(d, to + '.d.ts')) ? to + '.js' : existsSync(join(d, to, 'index.d.ts')) ? to + '/index.js' : to) + q))
 } }
+// @tideglow/light is optional. Its types are in @tideglow/ui anyway, so they are taken from there: a project without it can be checked as well
+for (const f of readdirSync(join(UI, 'dist/types/ui/src'))) if (f.endsWith('.d.ts')) { const at = join(UI, 'dist/types/ui/src', f); writeFileSync(at, readFileSync(at, 'utf8').replaceAll("from '@tideglow/light'", "from '../../light/src/index'")) }
 for (const p of ['light', 'ui', 'map', 'math']) typed(join(HERE, 'packages', p, 'dist'))
 // Licences of everything that ended up in the files of a package. This one has its licence only in its source
 const MIT = (who) => `The MIT License\n\nCopyright (c) ${who}\n\n` + readFileSync(join(HERE, 'LICENSE'), 'utf8').replace(/\r\n/g, '\n').replace(/^[\s\S]*?\n(?=Permission)/, '')
