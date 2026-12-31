@@ -22,6 +22,7 @@ npm run web      # a small chat with recorded answers → http://localhost:3000
 | `packages/ui/engine` | what runs the code of the model, inside the sandbox |
 | `packages/ui/kit` | the components |
 | `packages/ui/prompt` | what the model is told, in English and Chinese |
+| `integrations/dsh` | the plugin for DeepSeek Harness. Has its own build and tests |
 
 - Open an issue before anything large, so that nobody works for nothing.
 - A component needs three things: the component, its line in both guides, and an answer that uses it. The guide goes to the model with every conversation, so every line has to earn its place.

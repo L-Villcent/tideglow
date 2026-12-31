@@ -57,6 +57,23 @@ Markdown 渲染、颜色、字体和保存位置都可以换成自己的，见[�
 
 使用 Vite 6 或 7 时，还需要多写一行，[指明引擎文件的位置](packages/ui/README.md#files)。
 
+## 在 DeepSeek Harness 里使用
+
+[DeepSeek Harness](integrations/dsh/README.zh.md)（DSH）有现成的插件，不需要写代码。打开侧栏的**插件**，点**添加插件**，粘贴下面的地址，启用后完全退出 DSH 再打开：
+
+```
+https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.1.0/dsh-tideglow.tgz
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/dsh-dark.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/dsh-light.gif" width="860" alt="DSH 里的一次提问：等待时光在输入框上方起伏，文字和图表从光里出现，最后拖动滑块，数字跟着变。">
+  </picture>
+</p>
+
+[设置和注意事项](integrations/dsh/README.zh.md)
+
 ## 可以操作
 
 拖动滑块，数字和图表立即跟着变，不需要再请求模型。设置[保存位置](packages/ui/README.md#options)后，重新打开对话时改动仍在。

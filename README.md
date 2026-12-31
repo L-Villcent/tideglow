@@ -57,6 +57,23 @@ Two small chats to start from, one in plain JavaScript and one in React: [exampl
 
 With Vite 6 or 7, one more line [tells it where the engine is](packages/ui/README.md#files).
 
+## In DeepSeek Harness
+
+For [DeepSeek Harness](integrations/dsh) (DSH) there is a finished plugin, nothing to program. Open **Plugins** in its sidebar, add this address, then quit DSH and open it again:
+
+```
+https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.1.0/dsh-tideglow.tgz
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/dsh-dark.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/dsh-light.gif" width="860" alt="A question in DSH: light sways over the message box while waiting, words and a chart come out of it, then a slider is moved and the numbers follow.">
+  </picture>
+</p>
+
+[Settings and what to know](integrations/dsh)
+
 ## Made to be used
 
 Sliders move the numbers and the chart with them. Nothing goes back to the model. Pass a [store](packages/ui/README.md#options), and what people changed is still there when they come back to the chat.

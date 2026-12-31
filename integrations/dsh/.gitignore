@@ -1,0 +1,7 @@
+node_modules/
+bundle/client.js
+bundle/index.js
+bundle/licenses/
+*.tgz
+out/
+.env

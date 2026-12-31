@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs><linearGradient id="tg-wave" x1="6" y1="13" x2="29" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#31b5af"/><stop offset="1" stop-color="#537bea"/></linearGradient></defs>
+  <path d="M7 18c4.2-8 8.2-7 11-2s6.4 6.8 11-1M7 24c4.2-8 8.2-7 11-2s6.4 6.8 11-1" stroke="url(#tg-wave)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="23.5" cy="10.5" r="2.6" fill="#41a8da"/>
+</svg>
