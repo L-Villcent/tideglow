@@ -161,6 +161,14 @@ const findPicture = async ({ query, en }) => {
 
 模型写出地点的名称，对应的地图就会显示：路线、每段要多久、几点到哪里。沿时间条拖动，地图随之移动。另有附近的地点、怎么去、在哪里。
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/map-dark-zh.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/map-light-zh.gif" width="860" alt="京都一天：地图上的路线经过六处，下方是各处的照片。拖动时间条，路线逐段填满，当时所在的地点亮起。">
+  </picture>
+  <br><sub>地图：<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>。照片：<a href="https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-02.jpg">Martin Falbisoner</a>（CC BY-SA 4.0）、<a href="https://commons.wikimedia.org/wiki/File:170923_Kodaiji_Kyoto_Japan09n.jpg">663highland</a>（CC BY-SA 4.0）、<a href="https://commons.wikimedia.org/wiki/File:Yasaka_Shrine_@_Kyoto_(13310608263).jpg">Guilhem Vellut</a>（CC BY 2.0）、<a href="https://commons.wikimedia.org/wiki/File:Chion-in%27s_main_hall_Mieido_front_view_behind_an_incense_altar_in_Kyoto_Japan.jpg">Basile Morin</a>（CC BY-SA 4.0）、<a href="https://commons.wikimedia.org/wiki/File:251213_Nanzen-ji_Kyoto_Japan01s3.jpg">663highland</a>（CC BY-SA 4.0）、<a href="https://commons.wikimedia.org/wiki/File:Ginkakuji_Kyoto03-r.jpg">Oilstreet</a>（CC BY 2.5）</sub>
+</p>
+
 ```sh
 npm install @tideglow/map
 ```

@@ -161,6 +161,14 @@ const findPicture = async ({ query, en }) => {
 
 The model writes the names of places. A map appears with the route, how long each part takes and when to be where; drag along the day and the map follows. Also: what is good nearby, how to get there, where a place is.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/L-Villcent/tideglow/raw/media/map-dark.gif">
+    <img src="https://github.com/L-Villcent/tideglow/raw/media/map-light.gif" width="860" alt="One day in Lisbon: a route through six places on a map, with their photos below. A hand drags along the day; the route fills up and the place of that hour lights up.">
+  </picture>
+  <br><sub>Map: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>. Photos: <a href="https://commons.wikimedia.org/wiki/File:Castelo_de_Sao_Jorge_-_Lisbon_-_01.jpg">NorbertNagel</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:View_from_Miradouro_de_Santa_Luzia,_Lisbon,_20250603_2016_9045.jpg">Jakub Hałun</a> (CC BY 4.0), <a href="https://commons.wikimedia.org/wiki/File:West_facade_of_Lisbon_Cathedral_(retouched).jpg">Diego Delso</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Lissabon_-_Praca_do_Comercio_-_Arcades.jpg">Ingo Mehling</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Elevador_de_Santa_Justa_from_Rua_de_Santa_Justa.jpg">Dicklyon</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Miradouro_de_S%C3%A3o_Pedro_de_Alc%C3%A2ntara-Fountain.jpg">Yair Haklai</a> (CC BY-SA 4.0)</sub>
+</p>
+
 ```sh
 npm install @tideglow/map
 ```
