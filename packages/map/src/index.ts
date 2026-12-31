@@ -1,14 +1,13 @@
 // @tideglow/map: map cards for @tideglow/ui. createUI({ maps: createMaps({ server: '/api/maps' }) })
 import type { Cards } from '@tideglow/ui'
-import type { Credit } from './card'
 import { MapLayer, PLACES } from './layer'
-import { TILES, type Tiles } from './style'
+import type { Credit, Tiles } from './options'
+import { TILES } from './style'
 import { type AskServer, post, Wire } from './wire'
 import { Say, type Words } from './words'
 
-export type { Credit } from './card'
+export type { Credit, Tiles } from './options'
 export type { Answers, Ask, By, Go, HopSent, JamSent, LegSent, No, PlaceAsk, PlaceFound, Pos, Reply, StepSent } from './protocol'
-export type { Tiles } from './style'
 export type { AskServer } from './wire'
 export type { Words } from './words'
 

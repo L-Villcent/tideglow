@@ -1,14 +1,8 @@
 // What the base map looks like: green, water, yellow main roads, houses and names, all a shade lighter than usual, so that the route stands out.
 // The tiles have the layers of OpenMapTiles, like those of OpenFreeMap.
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl'
+import type { Tiles } from './options'
 
-/** Where the base map comes from. Any address with the layers of OpenMapTiles will do */
-export interface Tiles {
-  /** A TileJSON file */
-  vector: string
-  /** Heights for the shading of hills, in the terrarium form, with {z} {x} {y}. false: no shading */
-  height: string | false
-}
 export const TILES: Tiles = { vector: 'https://tiles.openfreemap.org/planet', height: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png' }
 
 export interface Ink {

@@ -18,5 +18,5 @@
     "./worker.js": "./dist/worker.js"
   },
   "files": ["dist", "README.md", "README.zh.md", "LICENSE"],
-  "peerDependencies": { "@tideglow/ui": "^0.3.0" }
+  "peerDependencies": { "@tideglow/ui": ">=0.3.0 <1" }
 }

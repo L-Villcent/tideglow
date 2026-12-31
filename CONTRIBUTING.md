@@ -30,7 +30,7 @@ npm run web      # a small chat with recorded answers → http://localhost:3000
 
 - Open an issue before anything large, so that nobody works for nothing.
 - A component needs three things: the component, its line in both guides, and an answer that uses it. The guide goes to the model with every conversation, so every line has to earn its place.
-- There are no automatic tests in the repository yet. Say in the pull request what you tried, and in which browser.
+- `npm test` covers the parts that need no browser. For everything else, say in the pull request what you tried, and in which browser.
 - What you send in is published under the [MIT licence](LICENSE). Please send only code you may give away under it.
 
 Faults that let model code out of the sandbox: see [SECURITY.md](SECURITY.md).
