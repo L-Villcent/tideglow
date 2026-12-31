@@ -24,7 +24,7 @@ const APART_MS = 75;
 /** Pictures and drawings get a light of their own */
 const SLOT = '[data-tg-slot]';
 /** Words that stand in for a card which is there, and the shadows of its parts */
-const SPARE = '.tg-map[data-on] > .tg-map-t, [data-tg-part]';
+const SPARE = '.tg-map[data-on] > .tg-map-t, .tg-sum[data-on] > .tg-sum-t, [data-tg-part]';
 const CLEAR = { backgroundColor: 'transparent', color: 'transparent' };
 /** Light waits this long for a picture that has not loaded */
 const PIC_MS = 1700;

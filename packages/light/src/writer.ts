@@ -21,7 +21,8 @@ interface Line extends Blob4 {
   full: boolean;
 }
 interface Bit {
-  n: Text;
+  /** An element: something that comes out in one piece. It counts as one letter */
+  n: Text | Element;
   i: number;
   block: Element;
   ink: Highlight[];
@@ -43,6 +44,8 @@ const ROOM = 46;
 const POINTS = 8;
 /** Things that show more than letters: they wait as a whole for their first letter */
 const HOLD = 'a, abbr, audio, blockquote, button, canvas, code, details, h1, h2, h3, h4, h5, h6, hr, iframe, img, input, ins, del, s, u, kbd, li, mark, math, picture, pre, progress, select, svg, table, textarea, tr, video, .katex';
+/** Formulas: one piece. Their letters are not in the order they are read in, and lines and roots are no letters at all */
+const WHOLE = '.katex, [data-tideglow-whole]';
 const INKS = 48;
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -84,6 +87,19 @@ function leave(): void {
   inks.clear();
   sheet?.remove();
   sheet = hidden = null;
+}
+/** The next node after everything in this one */
+function beyond(walk: TreeWalker, n: Element): Node | null {
+  walk.currentNode = n;
+  return walk.nextSibling() ?? up(walk);
+}
+function up(walk: TreeWalker): Node | null {
+  while (walk.parentNode()) {
+    if (walk.currentNode === walk.root) return null;
+    const next = walk.nextSibling();
+    if (next) return next;
+  }
+  return null;
 }
 export const canWrite = () => typeof Highlight === 'function' && typeof CSS !== 'undefined' && 'highlights' in CSS;
 
@@ -208,14 +224,7 @@ export class Writer implements Pen {
     const held = new Map<Element, number>();
     this.bits = [];
     let i = 0;
-    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-      if (n instanceof Element) {
-        if (n.matches(HOLD)) held.set(n, i);
-        continue;
-      }
-      const text = n as Text;
-      if (!text.data.trim()) continue;
-      const p = text.parentElement!;
+    const of = (p: Element) => {
       let a = about.get(p);
       if (!a) {
         const css = getComputedStyle(p);
@@ -223,8 +232,23 @@ export class Writer implements Pen {
         for (let d = css.display; block !== el && d === 'inline'; d = getComputedStyle(block).display) block = block.parentElement!;
         about.set(p, (a = { block, ink: inkOf(css.color) }));
       }
-      this.bits.push({ n: text, i, ...a });
-      i += text.data.length;
+      return a;
+    };
+    for (let n = walk.nextNode(); n; ) {
+      if (n instanceof Element) {
+        if (n.matches(WHOLE)) {
+          held.set(n, i);
+          this.bits.push({ n, i, ...of(n.parentElement!) });
+          i++;
+          n = beyond(walk, n);
+          continue;
+        }
+        if (n.matches(HOLD)) held.set(n, i);
+      } else if ((n as Text).data.trim()) {
+        this.bits.push({ n: n as Text, i, ...of(n.parentElement!) });
+        i += (n as Text).data.length;
+      }
+      n = walk.nextNode();
     }
     this.total = i;
     // Markup that is read anew can get shorter: two asterisks become bold text
@@ -277,10 +301,11 @@ export class Writer implements Pen {
         this.seen = x.i;
         break;
       }
-      for (let o = Math.max(0, from - x.i); o < x.n.data.length; o++) {
-        r.setStart(x.n, o);
-        r.setEnd(x.n, o + 1);
-        const q = r.getClientRects()[0];
+      const { n } = x;
+      const len = n instanceof Element ? 1 : n.data.length;
+      for (let o = Math.max(0, from - x.i); o < len; o++) {
+        if (!(n instanceof Element)) r.setStart(n, o), r.setEnd(n, o + 1);
+        const q = n instanceof Element ? n.getBoundingClientRect() : r.getClientRects()[0];
         if (!q?.width) continue;
         const g = { l: q.left - P.left, t: q.top - P.top, r: q.right - P.left, b: q.bottom - P.top };
         if (cur && block === x.block && Math.abs(g.t + g.b - cur.t - cur.b) < 18) Object.assign(cur, { l: Math.min(cur.l, g.l), r: Math.max(cur.r, g.r), t: Math.min(cur.t, g.t), b: Math.max(cur.b, g.b), i1: x.i + o + 1 });
@@ -406,6 +431,8 @@ export class Writer implements Pen {
       for (let k = this.find(a); k < this.bits.length; k++) {
         const x = this.bits[k]!;
         if (x.i >= b) break;
+        // Fades by itself, see holds
+        if (x.n instanceof Element) continue;
         const end = Math.min(b - x.i, x.n.data.length);
         const start = Math.max(0, a - x.i);
         if (end <= start) continue;

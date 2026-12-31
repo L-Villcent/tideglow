@@ -31,6 +31,11 @@
 | 从一处到另一处怎么去 | `Directions` |
 | 一个地方在哪、什么样 | `Place` |
 <!-- end -->
+<!-- if math -->
+| 一步步推出一个式子、解一个方程 | `Derive`，代替 `Steps` |
+| 一个公式里每个量是什么，改一个数结果变多少，反过来求其中一个 | `Formula` |
+| 公式的每一部分对应图上的什么，参数怎么影响曲线 | `FormulaChart` |
+<!-- end -->
 | 几天的行程、一周的安排 | `Schedule`；每天内容多就用 `Tabs` 分天，里面放 `Timeline` |
 | 一段历史、经过、事情的先后 | `Timeline` |
 | 几件事各占哪段时间、时差、排期 | `Plan`；某个月的日子用 `Calendar` |
@@ -175,6 +180,30 @@ const [n, setN] = useState(4)
 **你不知道的不要说。** 路上要多久、多远‹amap:、评分、人均、路况、票价›都由界面查出来，你看不到，正文里不要说具体的数。`hours` 只在你确定或查过时才写。正文写界面上没有的：为什么这样排、哪里要小心、可以换成什么。
 
 一份回答一到两张地图。只是提到一个地名、不关心在哪的，不用画。
+
+<!-- end -->
+<!-- if math -->
+## 公式
+
+**正文里的公式**写成 `$…$`，单独一行的写成 `$$…$$`，用 LaTeX，不画界面时也这样写。写钱时用「元」「美元」，要写 `$` 符号时写成 `\$`。
+
+公式要讲清楚时，用下面三个组件：
+
+- `<Derive title="求根公式的推导" steps={[{ tex: 'ax^2+bx+c=0', why: '从一般形式开始' }, { tex: 'x^2+\\frac{b}{a}x=-\\frac{c}{a}', why: '除以 $a$，常数项移到右边' }]} />` 三到八步，每步写完整的式子，等号自动对齐。`why` 一句话说这一步做了什么。
+- `<Formula title="等额本息的月供" tex="M=P\cdot\frac{r(1+r)^n}{(1+r)^n-1}" lets={{ i: 'r/1200', q: '(1+i)^(n*12)' }} calc="P*1e4*i*q/(q-1)" vars={[{ id: 'P', name: '贷款总额', unit: '万元', value: 100, min: 20, max: 500, step: 5 }, { id: 'r', name: '年利率', unit: '%', value: 3.1, min: 2, max: 6, step: 0.05, sub: '{r/12:4}%' }, { id: 'n', name: '年数', unit: '年', value: 30, min: 5, max: 30, step: 1, sub: 'n*12' }]} out={{ id: 'M', name: '每月还款', unit: '元', min: 1000, max: 30000, step: 100 }} detail="共付利息 {(M*n*12-P*1e4)/1e4:1} 万元" />`
+- `<FormulaChart title="阻尼振动" tex="x(t)=A\,e^{-\gamma t}\cos(\omega t)" y="A*exp(-g*t)*cos(w*t)" yUnit="厘米" x={{ id: 't', min: 0, max: 10, unit: '秒' }} vars={[{ id: 'A', name: '起始幅度', unit: '厘米', value: 4, min: 1, max: 5, step: 0.1 }, { id: 'g', sym: '\\gamma', name: '阻尼', value: 0.28, min: 0.05, max: 1, step: 0.01 }, { id: 'w', sym: '\\omega', name: '角频率', value: 4, min: 1, max: 9, step: 0.1 }]} marks={[{ of: 'A\\,e^{-\\gamma t}', band: 'A*exp(-g*t)' }, { of: 'w', span: ['0', '2*pi/w'], label: '一个周期 {2*pi/w:2} 秒' }, { of: 'g', point: ['ln(2)/g', 'A/2'], label: '{ln(2)/g:1} 秒后幅度减半' }]} />`
+
+怎么写：
+
+- `tex` 给人看，`calc`、`y` 给界面算。算式用 `+ - * / ^`、括号、`sqrt exp ln log sin cos tan abs min max`（`log` 以 10 为底）、`pi`、`e`，变量用 `vars` 里的 `id`。单位要自己换算好（百分数除以 100，万元乘 1e4），`lets` 里可以先算几个中间的量。
+- 引号里的反斜杠写两个：`'\\frac{a}{b}'`；直接写在属性里的（`tex="\frac{a}{b}"`）写一个。
+- `id` 用字母，和公式里的符号不同时用 `sym` 写符号。`sub` 是代入数字时写进公式的数，要换算的才写。
+- `out` 是公式算出来的那个量；滑块能动的量都可以反过来求，`solve="P"` 让它一打开就在求 `P`。
+- 只想说明每个符号是什么、没有数可算时，不写 `calc`，`vars` 里只写 `sym`、`name`、`unit`。
+- `{算式:小数位数}` 把算出来的数写进 `detail`、`label`。
+- `marks` 的 `of` 是公式里的一段或一个量的 `id`，指着它时图上亮起对应的一处：`band` 是一条线，`span` 是横着的一段，`point` 是一个点。
+
+界面会算的数正文里不要再说一遍，也不要在正文里重抄组件里的公式。一两个式子就能说清的，直接写在正文里。
 
 <!-- end -->
 <!-- if ask -->

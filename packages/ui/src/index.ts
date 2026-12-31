@@ -1,7 +1,7 @@
 // @tideglow/ui: interfaces in the answers of a language model.
 import type { Light } from '@tideglow/light'
 import type { Choices } from '../engine/core/types'
-import type { Cards } from './cards'
+import type { Cards, PutText } from './cards'
 import { groundBehind, onPageChange, resolve, sideOf } from './host'
 import { Keep, type Store } from './keep'
 import { Message, type AskInfo, type Look, type MessageHost, type MessageOptions } from './message'
@@ -12,7 +12,7 @@ import { sandboxWorker } from './sandbox'
 import { themeCss, varsFor, type OwnVars } from './theme'
 import { wordsFor, type Words } from './words'
 
-export type { CardLayer, Cards, CardShape, CardsPort, Outside } from './cards'
+export type { CardLayer, Cards, CardShape, CardsPort, Outside, PutText } from './cards'
 export type { Answer } from './form'
 export type { Saved, Store } from './keep'
 export { localStore } from './keep'
@@ -37,7 +37,7 @@ export interface UIOptions extends Settings {
   /** From `createLight()`. Without it things fade in by themselves */
   light?: Light | null
   /** Puts Markdown on the page. The host has a renderer already; the built-in one only knows the basics */
-  text?: (el: HTMLElement, markdown: string) => void
+  text?: PutText
   /** Somebody pressed a question or sent a form: send it as their next message. Return false if it was not sent, throw to show why.
    *  Without this, such buttons are not shown */
   onAsk?: (text: string, info: AskInfo) => unknown
@@ -45,6 +45,8 @@ export interface UIOptions extends Settings {
   findPicture?: FindPicture
   /** Maps: `createMaps()` of @tideglow/map. Without it, places and routes are shown as a list of names */
   maps?: Cards
+  /** Formulas: `createMath()` of @tideglow/math, in the text as well. Without it, their source is shown */
+  math?: Cards
   /** Default: a new tab */
   openLink?: (url: string) => void
   /** A timer has run out */
@@ -111,12 +113,13 @@ export function createUI(options: UIOptions = {}): UI {
       m.sleep()
     }
   }
+  const cards = [options.maps, options.math].filter((x): x is Cards => !!x)
   const host: MessageHost = {
     light: options.light ?? null,
     keep,
     pictures,
     components: options.components,
-    cards: options.maps,
+    cards,
     onAsk: options.onAsk,
     get words() { return words },
     get locale() { return locale() },
@@ -137,7 +140,7 @@ export function createUI(options: UIOptions = {}): UI {
       if (flat) for (const k of ['font', 'heading', 'number', 'number-weight', 'mono', 'accent', 'on-accent'] as const) if ((set.vars as Record<string, string>)[k]) away[k] = real[k]
       return (look = { side, vars: real, css: themeCss(side, side === 'light' ? real : away, side === 'dark' ? real : away, words) })
     },
-    text: options.text ?? plainText,
+    text: cards.reduce<PutText>((put, kind) => kind.text?.(put) ?? put, options.text ?? plainText),
     open: (url) => (options.openLink ? options.openLink(url) : void window.open(url, '_blank', 'noopener,noreferrer')),
     timer: (label, id) => options.onTimer?.(label, id),
     error: (m, id) => options.onError?.(m, id),

@@ -1,4 +1,4 @@
-// npm ci && node build.mjs            → dist in packages/light, packages/ui (index.js, worker.js, frame.html, prompt.js) and packages/map
+// npm ci && node build.mjs            → dist in packages/light, packages/ui (index.js, worker.js, frame.html, prompt.js), packages/map and packages/math
 import { build, transform } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -45,7 +45,7 @@ const guest = (await transform(['engine/components/controls.jsx', 'engine/compon
 const kitCode = (await transform(kitSource, squeeze)).code
 const css = (await transform(['engine/components/base.css', 'engine/components/controls.css', 'kit/base.css', 'kit/parts.css', 'kit/more.css'].map(text).join('\n'), { loader: 'css', minify: true })).code
 
-const cssText = { name: 'css', setup: (b) => b.onLoad({ filter: /packages.map.src.*\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8'), { loader: 'css', minify: true })).code, loader: 'text' })) }
+const cssText = { name: 'css', setup: (b) => b.onLoad({ filter: /(packages.(map|math).src|katex.dist).*\.css$/ }, async ({ path }) => ({ contents: (await transform(readFileSync(path, 'utf8').replace(/@font-face\s*\{[^}]*\}/g, (f) => (path.includes('katex') ? '' : f)), { loader: 'css', minify: true })).code, loader: 'text' })) }
 
 mkdirSync(join(HERE, 'dist'), { recursive: true })
 const plain = process.argv.includes('--plain')
@@ -60,10 +60,12 @@ const out = [
   // MapLibre is a file of its own, loaded with the first map
   { entryPoints: { index: 'packages/map/src/index.ts' }, outdir: 'packages/map/dist', splitting: true, chunkNames: 'maplibre-[hash]', loader: { '.css': 'text' }, plugins: [cssText] },
   { entryPoints: ['node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'], outfile: 'packages/map/dist/worker.js', format: 'iife' },
+  // KaTeX, and each of its fonts, are files of their own: loaded with the first formula, and with the first that needs that font
+  { entryPoints: { index: 'packages/math/src/index.ts' }, outdir: 'packages/math/dist', splitting: true, chunkNames: '[name]-[hash]', loader: { '.css': 'text', '.woff2': 'binary' }, plugins: [cssText] },
   { entryPoints: { server: 'packages/map/server/index.ts', node: 'packages/map/server/node.ts' }, outdir: 'packages/map/dist', external: ['node:*'] },
 ]
-rmSync(join(HERE, 'packages/map/dist'), { recursive: true, force: true })
-const used = { ui: new Set(['lucide-preact']), map: new Set() }
+for (const p of ['map', 'math']) rmSync(join(HERE, 'packages', p, 'dist'), { recursive: true, force: true })
+const used = { ui: new Set(['lucide-preact']), map: new Set(), math: new Set() }
 for (const o of out) {
   const { metafile } = await build({ ...common, ...o, metafile: true })
   const mine = used[/^packages\/(\w+)/.exec(o.outfile ?? o.outdir)[1]]
@@ -72,7 +74,7 @@ for (const o of out) {
 }
 // Types
 const tsc = join(HERE, 'node_modules/typescript/bin/tsc')
-for (const p of ['light', 'ui', 'map']) execFileSync(process.execPath, [tsc, '-p', join(HERE, 'packages', p)], { stdio: 'inherit' })
+for (const p of ['light', 'ui', 'map', 'math']) execFileSync(process.execPath, [tsc, '-p', join(HERE, 'packages', p)], { stdio: 'inherit' })
 // Licences of everything that ended up in the files of a package. This one has its licence only in its source
 const MIT = (who) => `The MIT License\n\nCopyright (c) ${who}\n\n` + readFileSync(join(HERE, 'LICENSE'), 'utf8').replace(/\r\n/g, '\n').replace(/^[\s\S]*?\n(?=Permission)/, '')
 const NO_FILE = { 'qrcode-generator': MIT('2009 Kazuhiko Arase') }

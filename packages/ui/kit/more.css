@@ -199,3 +199,8 @@ code { padding: 0.1em 0.36em; border-radius: 5px; background: var(--tile); font:
 .tg-map-t li::before { content: counter(s); grid-row: 1 / 3; color: var(--muted); font-variant-numeric: tabular-nums; } .tg-map-t b { font-weight: 600; font-size: 14.5px; } .tg-map-t span { grid-column: 2; color: var(--muted); font-size: 13.5px; }
 /* shadows of the parts of a card: light divides by them, and when the turn of one comes the real part appears */
 .tg-map > [data-tg-part] { position: absolute; visibility: visible; pointer-events: none; } [data-grow] .tg-map > [data-tg-part] { animation: tg-fade 0.46s ease-out backwards; }
+/* Derive, Formula, FormulaChart: the same way */
+.tg-sum { position: relative; margin: 0; } :not(.tg-grid) > .tg-sum + .tg-sum { margin-top: 12px; }
+.tg-sum[data-on] > .tg-sum-t { display: none; }
+.tg-sum-t ol { margin: 0; padding: 0; list-style: none; } .tg-sum-t li { display: grid; gap: 2px; justify-items: start; padding: 8px 0; border-top: 1px solid var(--hair); } .tg-sum-t li:first-child { border-top: 0; } .tg-sum-t code { overflow-wrap: anywhere; } .tg-sum-t span { color: var(--muted); font-size: 13.5px; }
+.tg-sum > [data-tg-part] { position: absolute; visibility: visible; pointer-events: none; } [data-grow] .tg-sum > [data-tg-part] { animation: tg-fade 0.46s ease-out backwards; }

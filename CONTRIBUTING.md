@@ -24,6 +24,7 @@ npm run web      # a small chat with recorded answers → http://localhost:3000
 | `packages/ui/kit` | the components |
 | `packages/map/src` | maps: what runs in the page |
 | `packages/map/server` | maps: what looks things up, on the server |
+| `packages/math/src` | formulas. KaTeX is loaded in `tex.ts`, everything else does not depend on it |
 | `packages/ui/prompt` | what the model is told, in English and Chinese |
 | `integrations/dsh` | the plugin for DeepSeek Harness. Has its own build and tests |
 

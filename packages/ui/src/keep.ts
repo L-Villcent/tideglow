@@ -26,8 +26,8 @@ export interface Kept extends Saved {
   /** Running timers and blocks that never finish: only as long as the page is open */
   clocks: Map<string, Clock>
   hung: Set<string>
-  /** Block → what its cards remember */
-  cards: Record<string, Record<string, unknown>>
+  /** Block → kind of cards → what they remember */
+  cards: Record<string, Record<string, Record<string, unknown>>>
 }
 const fresh = (): Kept => ({ v: 1, code: '', moved: [], texts: {}, sent: {}, asked: [], tall: {}, clocks: new Map(), hung: new Set(), cards: {} })
 

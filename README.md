@@ -188,6 +188,23 @@ getPrompt({ locale: 'en', maps: true })                                         
 - The public services are run on donations and allow one request a second. [Read their rules first](packages/map/README.md#the-public-services); for more people, use servers of your own.
 - For mainland China, [AMap (高德)](packages/map/README.md#mainland-china) can be added with a key of your own: ratings, prices, opening hours, metro and traffic.
 
+## Formulas
+
+A derivation plays step by step, and its letters move to where they go. A formula can be used: move one quantity and the result follows, or ask for any of the others. A graph shows what each letter does. LaTeX in ordinary text is typeset as well.
+
+```sh
+npm install @tideglow/math
+```
+
+```ts
+import { createMath } from '@tideglow/math'
+
+createUI({ math: createMath(), /* … */ })      // in the page
+getPrompt({ locale: 'en', math: true })        // tell the model
+```
+
+[KaTeX](https://katex.org) and its fonts come with the package and are loaded with the first formula. No server, no request to anyone. More in [packages/math](packages/math/README.md).
+
 ## Light on its own
 
 `@tideglow/light` has no dependencies and knows nothing about models. It fills the message box, stands low while people wait, and rises with plain text and any HTML.
@@ -219,7 +236,9 @@ The code never touches your page. It runs in a JavaScript engine compiled to Web
 | `@tideglow/ui` | 520 KB | 138 KB |
 | Its photo finder, if you use it | 7 KB | 3 KB |
 | `@tideglow/map`, if you use it | 167 KB | 59 KB |
-| Its engine, loaded with the first interface | 1.2 MB | 404 KB |
+| `@tideglow/math`, if you use it | 77 KB | 30 KB |
+| KaTeX and its basic fonts, loaded with the first formula | 363 KB | 144 KB |
+| The engine of `@tideglow/ui`, loaded with the first interface | 1.2 MB | 404 KB |
 
 Checked in Chrome and Edge, and at phone size with touch in Chrome's device emulation. Firefox, Safari and real phones have not been checked yet.
 

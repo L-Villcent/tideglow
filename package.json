@@ -6,12 +6,13 @@
     "packages/light",
     "packages/ui",
     "packages/map",
+    "packages/math",
     "examples/web",
     "examples/react"
   ],
   "scripts": {
     "build": "node build.mjs",
-    "test": "node packages/map/test.mjs",
+    "test": "node packages/map/test.mjs && node packages/math/test.mjs",
     "web": "npm start -w examples/web",
     "react": "npm run dev -w examples/react"
   },
@@ -19,6 +20,7 @@
     "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
     "@lezer/javascript": "1.5.8",
     "esbuild": "0.27.7",
+    "katex": "0.16.47",
     "lucide-preact": "0.575.0",
     "maplibre-gl": "6.23.1",
     "preact": "10.29.8",

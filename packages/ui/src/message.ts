@@ -3,7 +3,7 @@ import type { Light, Writing } from '@tideglow/light'
 import { limits, parseMessage } from '../engine/core/parse'
 import type { Choices } from '../engine/core/types'
 import { createRenderer } from '../engine/web/index'
-import type { Cards } from './cards'
+import type { Cards, PutText } from './cards'
 import type { Answer } from './form'
 import { hash, type Keep, type Kept } from './keep'
 import { Part, type PartHost } from './part'
@@ -35,11 +35,11 @@ export interface MessageHost {
   readonly words: Words
   readonly locale: string
   readonly components: Record<string, string> | undefined
-  readonly cards: Cards | undefined
+  readonly cards: readonly Cards[]
   readonly onAsk: ((text: string, info: AskInfo) => unknown) | undefined
   pool(): Promise<Pool>
   look(el: Element): Look
-  text(el: HTMLElement, markdown: string): void
+  text: PutText
   open(url: string): void
   timer(label: string, id: string): void
   error(message: string, id: string): void
@@ -58,6 +58,8 @@ export interface MessageOptions {
 interface Text {
   el: HTMLElement
   was: string | null
+  /** Something at its end is not shown yet, because it was not complete */
+  held: boolean
   pen: Writing | null
   over: boolean
 }
@@ -167,7 +169,7 @@ export class Message {
       if (p.kind === 'markdown') {
         let t = this.texts.get(id)
         if (!t) {
-          t = { el: this.place('tideglow-text'), was: null, pen: null, over: true }
+          t = { el: this.place('tideglow-text'), was: null, held: false, pen: null, over: true }
           this.texts.set(id, t)
           if (light) {
             t.over = false
@@ -175,7 +177,8 @@ export class Message {
             void t.pen.finished.then(() => (t!.over = true))
           }
         }
-        if (t.was !== p.text) this.host.text(t.el, (t.was = p.text))
+        const open = last && !this.told
+        if (t.was !== p.text || (t.held && !open)) t.held = this.host.text(t.el, (t.was = p.text), open) === 'held'
         if (!last || this.told) t.pen?.done(!last), last || (held ||= !t.over)
         return
       }

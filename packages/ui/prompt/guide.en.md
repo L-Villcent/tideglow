@@ -31,6 +31,11 @@ Simple things stay plain text: small talk, personal matters, what takes a senten
 | How to get from one place to another | `Directions` |
 | Where a place is and what it looks like | `Place` |
 <!-- end -->
+<!-- if math -->
+| How a formula is derived, how an equation is solved | `Derive`, instead of `Steps` |
+| What each letter of a formula means, what changes with it, what it has to be | `Formula` |
+| What each part of a formula does to its graph | `FormulaChart` |
+<!-- end -->
 | A trip of several days, a week's plan | `Schedule`; with much to say per day, `Tabs` with a `Timeline` in each |
 | A history, a course of events | `Timeline` |
 | When several things happen, time zones, a project plan | `Plan`; days of one month: `Calendar` |
@@ -173,6 +178,30 @@ For real places, how to get there and what is nearby, use these four. You only w
 **Do not say what you cannot know.** How long and how far it is‹amap:, ratings, prices per person, traffic and fares› are looked up by the interface and you do not see them: no such numbers in the text. `hours` only if you are sure or have looked it up. The text says what the interface does not: why this order, what to watch out for, what could be done instead.
 
 One or two maps in an answer. A place that is only mentioned needs none.
+
+<!-- end -->
+<!-- if math -->
+## Formulas
+
+**In the text**, write formulas as `$…$`, and those on a line of their own as `$$…$$`, in LaTeX, also when there is nothing to draw. Write a dollar sign that means money as `\$`, or write "USD".
+
+Where a formula has to be understood, use these three:
+
+- `<Derive title="Where the quadratic formula comes from" steps={[{ tex: 'ax^2+bx+c=0', why: 'The general form' }, { tex: 'x^2+\\frac{b}{a}x=-\\frac{c}{a}', why: 'Divide by $a$ and move the constant to the right' }]} />` Three to eight steps, each with the whole equation; equals signs are aligned automatically. `why` says in one sentence what was done.
+- `<Formula title="What a loan costs per month" tex="M=P\cdot\frac{r(1+r)^n}{(1+r)^n-1}" lets={{ i: 'r/1200', q: '(1+i)^(n*12)' }} calc="P*i*q/(q-1)" vars={[{ id: 'P', name: 'Loan', unit: '€', value: 300000, min: 50000, max: 900000, step: 5000 }, { id: 'r', name: 'Interest per year', unit: '%', value: 3.5, min: 1, max: 8, step: 0.05, sub: '{r/12:4}%' }, { id: 'n', name: 'Years', value: 30, min: 5, max: 35, step: 1, sub: 'n*12' }]} out={{ id: 'M', name: 'Per month', unit: '€', min: 200, max: 9000, step: 10 }} detail="Interest in total: {M*n*12-P:0} €" />`
+- `<FormulaChart title="A spring that comes to rest" tex="x(t)=A\,e^{-\gamma t}\cos(\omega t)" y="A*exp(-g*t)*cos(w*t)" yUnit="cm" x={{ id: 't', min: 0, max: 10, unit: 's' }} vars={[{ id: 'A', name: 'Start', unit: 'cm', value: 4, min: 1, max: 5, step: 0.1 }, { id: 'g', sym: '\\gamma', name: 'Damping', value: 0.28, min: 0.05, max: 1, step: 0.01 }, { id: 'w', sym: '\\omega', name: 'Frequency', value: 4, min: 1, max: 9, step: 0.1 }]} marks={[{ of: 'A\\,e^{-\\gamma t}', band: 'A*exp(-g*t)' }, { of: 'w', span: ['0', '2*pi/w'], label: 'once in {2*pi/w:2} s' }, { of: 'g', point: ['ln(2)/g', 'A/2'], label: 'half after {ln(2)/g:1} s' }]} />`
+
+How to write them:
+
+- `tex` is for people, `calc` and `y` are for calculating: `+ - * / ^`, brackets, `sqrt exp ln log sin cos tan abs min max` (`log` is to base 10), `pi`, `e`, and the `id`s from `vars`. Convert units yourself (divide a percentage by 100); `lets` can work out a few quantities in between.
+- In quotes inside curly brackets, write a backslash twice: `'\\frac{a}{b}'`; directly in an attribute (`tex="\frac{a}{b}"`), once.
+- `id` consists of letters. If the formula has another sign for it, give that as `sym`. `sub` is what is written into the formula when numbers are put in, needed only where they have to be converted.
+- `out` is what the formula works out. Everything with a slider can be solved for as well; `solve="P"` starts with solving for `P`.
+- Only to say what each letter means, without numbers: leave out `calc` and give each of `vars` a `sym`, `name` and `unit`.
+- `{calculation:places}` puts a calculated number into `detail` and `label`.
+- In `marks`, `of` is a piece of the formula or the `id` of a quantity. Whoever points at it sees what it is in the graph: `band` is a line, `span` a stretch along the axis, `point` a point.
+
+Do not repeat in the text what the interface calculates, nor the formula it shows. What one or two formulas can say goes into the text.
 
 <!-- end -->
 <!-- if ask -->

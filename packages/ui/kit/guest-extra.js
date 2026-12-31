@@ -166,3 +166,14 @@ tg.spot = (o, city) => {
 tg.map = (props, spec, rows) => <figure className="tg-map" data-tg-map={JSON.stringify({ ...spec, title: tg.cut(props.title, 60), wip: props.wip ? 1 : undefined })} data-kind={spec.kind}>
   <div className="tg-map-t">{props.title && <h4 className="tg-h">{props.title}</h4>}{rows.filter((g) => g.list.length).map((g, i) => <div key={i}>{g.name && <small>{g.name}</small>}<ol>{g.list.map((x, k) => <li key={k}><b>{x.name}</b>{x.text && <span>{x.text}</span>}</li>)}</ol></div>)}</div>
 </figure>
+/** Derive, Formula, FormulaChart: what was written goes as it is into data-tg-sum. It is checked and drawn outside of the frame (@tideglow/math); functions
+ * and the like do not survive that. Without that package the source stays as a list */
+tg.tex = (p) => p.tex ?? p.latex ?? p.formula ?? p.math ?? (typeof p.children === 'string' ? p.children : undefined)
+tg.signs = (v) => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.entries(v).map(([id, x]) => ({ id, ...(x && typeof x === 'object' ? x : { value: x }) })) : []).filter((x) => x && typeof x === 'object').map((x) => ({ t: x.sym ?? x.symbol ?? x.tex ?? x.id, n: [x.name ?? x.label, x.value != null && String(x.value) + (x.unit ? ' ' + x.unit : '')].filter(Boolean).join(' · ') }))
+tg.sum = (props, spec, rows) => {
+  let raw = ''
+  try { raw = JSON.stringify({ ...spec, title: tg.cut(props.title, 90), note: tg.cut(props.note ?? props.subtitle, 160), wip: props.wip ? 1 : undefined }) } catch {}
+  return <figure className="tg-sum" data-tg-sum={raw.length > 12000 ? '' : raw} data-kind={spec.kind}>
+    <div className="tg-sum-t">{props.title && <h4 className="tg-h">{props.title}</h4>}<ol>{rows.filter((x) => typeof x.t === 'string' || typeof x.t === 'number').slice(0, 20).map((x, i) => <li key={i}><code>{String(x.t)}</code>{typeof x.n === 'string' && x.n && <span>{x.n}</span>}</li>)}</ol></div>
+  </figure>
+}

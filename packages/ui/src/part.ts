@@ -1,7 +1,7 @@
 // One block of an answer: its frame, how it comes out of the light, what can be done in it, and what is shown when it does not run.
 import type { Blob4, Lights, Piece, Place, Show, Stop } from '@tideglow/light'
 import type { BlockInput } from '../engine/core/types'
-import type { CardLayer, Cards, CardsPort } from './cards'
+import type { CardLayer, Cards, CardsPort, Outside } from './cards'
 import { settleClocks, turnClock } from './clock'
 import { Flow } from './flow'
 import { lockForm, readForm, rewriteText, type Answer } from './form'
@@ -33,7 +33,7 @@ export interface PartHost {
   readonly pictures: Pictures
   readonly side: Side
   readonly locale: string
-  readonly cards: Cards | undefined
+  readonly cards: readonly Cards[]
   /** Written since the page was opened */
   readonly fresh: boolean
   readonly canAsk: boolean
@@ -57,9 +57,8 @@ export class Part implements Place {
   private show: Show | null = null
   private bar: HTMLElement | null = null
   private note: HTMLElement | null = null
-  private cards: CardLayer | null = null
-  /** Being made for this document */
-  private carding: Document | null = null
+  /** Every kind of cards there is in this block: for which document, and once it is made, its layer */
+  private readonly cards = new Map<Cards, { doc: Document; layer: CardLayer | null }>()
   private glideTimer: ReturnType<typeof setTimeout> | undefined
   private growTimer: ReturnType<typeof setTimeout> | undefined
   /** When the picture last changed, when the code was complete */
@@ -105,7 +104,8 @@ export class Part implements Place {
   }
   get input(): BlockInput | null {
     if (this.host.kept.hung.has(this.bid)) return null
-    return { id: this.bid, code: this.code, pending: this.writing, ...(this.cut ? { error: this.cut } : {}) }
+    const code = this.host.cards.reduce((c, k) => k.fix?.(c) ?? c, this.code)
+    return { id: this.bid, code, pending: this.writing, ...(this.cut ? { error: this.cut } : {}) }
   }
   /** What comes below may appear */
   get over(): boolean {
@@ -166,30 +166,51 @@ export class Part implements Place {
   }
   /** Put cards over their places, or tell those there are that the places have changed */
   private card(doc: Document, f: HTMLIFrameElement): void {
-    const { cards } = this.host
-    if (!cards) return
-    if (this.cards && this.carding === doc) return this.cards.sync()
-    if (this.carding === doc || !doc.querySelector(cards.places)) return
-    this.carding = doc
-    if (this.cards) return this.cards.move(this.port(doc, f))
+    for (const kind of this.host.cards) this.kind(kind, doc, f)
+  }
+  private kind(kind: Cards, doc: Document, f: HTMLIFrameElement): void {
+    const had = this.cards.get(kind)
+    if (had?.doc === doc) return had.layer?.sync()
+    if (!doc.querySelector(kind.places)) return
+    if (had?.layer) {
+      had.doc = doc
+      return had.layer.move(this.port(kind, doc, f))
+    }
+    const at: { doc: Document; layer: CardLayer | null } = { doc, layer: null }
+    this.cards.set(kind, at)
     const put = (layer: CardLayer): void => {
-      if (this.carding !== doc || f !== this.frame) return layer.dispose()
-      this.cards = layer
+      if (this.cards.get(kind) !== at || f !== this.frame) return layer.dispose()
+      at.layer = layer
       const r = this.reveal
       if (!r) return void setTimeout(() => this.sized(), 300)
-      r.outside = layer
+      r.outside = this.outside
       layer.hide(r.dark)
       r.hold(doc)
       this.painted = performance.now()
     }
-    const made = cards.open(this.port(doc, f), !!this.reveal)
-    if (made instanceof Promise) made.then(put, () => (this.carding = null))
+    const made = kind.open(this.port(kind, doc, f), !!this.reveal)
+    if (made instanceof Promise) made.then(put, () => this.cards.get(kind) === at && this.cards.delete(kind))
     else put(made)
   }
-  private port(doc: Document, frame: HTMLIFrameElement): CardsPort {
+  private each(f: (layer: CardLayer) => void): void {
+    for (const { layer } of this.cards.values()) if (layer) f(layer)
+  }
+  /** All kinds, for the light: a shadow belongs to one of them */
+  private readonly outside: Outside = {
+    play: (shadow) => this.each((l) => l.play(shadow)),
+    lit: (shadow) => {
+      for (const { layer } of this.cards.values()) {
+        const shapes = layer?.lit(shadow)
+        if (shapes) return shapes
+      }
+      return null
+    },
+    hide: (on) => this.each((l) => l.hide(on)),
+  }
+  private port(kind: Cards, doc: Document, frame: HTMLIFrameElement): CardsPort {
     const { host } = this
     return {
-      part: this.part, frame, doc, locale: host.locale, fresh: host.fresh, kept: (host.kept.cards[this.bid] ??= {}),
+      part: this.part, frame, doc, locale: host.locale, fresh: host.fresh, kept: ((host.kept.cards[this.bid] ??= {})[kind.places] ??= {}),
       get motion() { return motionOn() },
       look: () => ({ side: host.side, vars: host.vars }),
       picture: (ask) => host.pictures.get(ask),
@@ -199,7 +220,7 @@ export class Part implements Place {
   /** Theme or words changed */
   look(): void {
     if (this.doc) lendFonts(this.doc, this.host.vars)
-    this.cards?.look()
+    this.each((l) => l.look())
   }
   private sized(): void {
     const f = this.frame
@@ -225,8 +246,8 @@ export class Part implements Place {
     clearTimeout(this.growTimer)
     this.part.classList.remove('glide')
     this.flow.clear()
-    this.cards?.dispose()
-    this.cards = this.carding = null
+    this.each((l) => l.dispose())
+    this.cards.clear()
     this.ro?.disconnect()
     this.ro = this.frame = null
     this.painted = 0
@@ -446,7 +467,7 @@ export class Part implements Place {
     this.show = null
     this.reveal?.end()
     this.reveal = null
-    this.cards?.free()
+    this.each((l) => l.free())
     this.box.style.overflow = this.box.style.height = ''
     if (!this.writing) this.calm()
     this.sized()

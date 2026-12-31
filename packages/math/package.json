@@ -1,0 +1,19 @@
+{
+  "name": "@tideglow/math",
+  "version": "0.1.0",
+  "description": "Formulas for the answers of a language model: derivations that play, formulas to calculate and solve with, formulas joined to their graph, and LaTeX in ordinary text",
+  "keywords": ["generative-ui", "llm", "ai", "chat", "math", "latex", "katex", "formula", "equations", "streaming", "markdown"],
+  "license": "MIT",
+  "author": "L-Villcent",
+  "homepage": "https://github.com/L-Villcent/tideglow/tree/main/packages/math#readme",
+  "bugs": "https://github.com/L-Villcent/tideglow/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/L-Villcent/tideglow.git", "directory": "packages/math" },
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "sideEffects": ["dist/chunk-*.js"],
+  "exports": {
+    ".": { "types": "./dist/types/math/src/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist", "README.md", "README.zh.md", "LICENSE"],
+  "peerDependencies": { "@tideglow/ui": "^0.3.0" }
+}

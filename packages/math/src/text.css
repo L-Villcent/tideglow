@@ -1,0 +1,102 @@
+/* Formulas in the text of a page. The style sheet of KaTeX itself comes with the first formula (tex.ts) */
+.tg-tex {
+  white-space: nowrap;
+}
+.tg-tex[data-long] {
+  white-space: normal;
+}
+.tg-tex .katex {
+  font-size: 1.09em;
+  line-height: 1.2;
+  text-autospace: no-autospace;
+}
+/* Punctuation stays with the formula */
+.tg-tex-w {
+  white-space: nowrap;
+}
+.tg-tex-w:has(> .tg-tex[data-long]) {
+  white-space: normal;
+}
+.tg-tex[data-wait] {
+  display: inline-block;
+}
+.tg-tex[data-bad]:not(.tg-tex-d) {
+  white-space: normal;
+}
+
+/* On a line of its own */
+.tg-tex-d {
+  position: relative;
+  display: block;
+  margin: 1em 0 1.2em;
+  text-align: center;
+}
+.tg-tex-d[data-wait] {
+  display: block;
+  min-height: 2.2em;
+}
+.tg-tex-s {
+  display: block;
+  margin: -5px 0;
+  padding: 5px 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.tg-tex-b {
+  display: inline-block;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.tg-tex-d[data-tag] .tg-tex-b {
+  display: block;
+}
+.tg-tex-d .katex {
+  font-size: 1.24em;
+}
+.tg-tex-d .katex-display {
+  margin: 0;
+}
+.tg-tex-d[data-rows] .tg-tex-b {
+  display: inline-grid;
+  gap: 12px;
+}
+.tg-tex-r {
+  display: block;
+}
+.tg-tex-d[data-over] .tg-tex-s {
+  text-align: left;
+}
+.tg-tex-d[data-l] .tg-tex-s {
+  mask: linear-gradient(90deg, transparent, #000 44px);
+}
+.tg-tex-d[data-r] .tg-tex-s {
+  mask: linear-gradient(270deg, transparent, #000 44px);
+}
+.tg-tex-d[data-l][data-r] .tg-tex-s {
+  mask: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+}
+.tg-tex-d[data-bad] {
+  text-align: left;
+}
+.tg-tex-d[data-bad] > code {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+/* Punctuation after such a line */
+.tg-tex-d[data-mark] .tg-tex-b::after {
+  content: attr(data-mark);
+}
+/* For measuring, not to be seen */
+.tg-tex-ruler {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  contain: strict;
+}

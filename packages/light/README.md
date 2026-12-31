@@ -62,6 +62,7 @@ Pass them to `createLight`, or change them later with `light.set({ … })`.
 - One `write` or `reveal` has the light at a time. Starting a `reveal` lets text that is not complete go on without light; starting a second one of the same kind finishes the first.
 - `reveal` stops for people: typing, scrolling the place away, `light.off()` or `show.cancel()` show everything at once. `write` goes on, but its light draws back while somebody types, scrolls up or has switched it off.
 - `write` needs the CSS Custom Highlight API. In browsers without it, text appears as it arrives.
+- `write` treats a formula of KaTeX and any element with `data-tideglow-whole` as one letter: it comes out of the light in one piece.
 - Without WebGL 2 or while shaders compile, content appears part by part without light. With reduced motion it simply appears, and the light stands still.
 - When the hint goes, a copy of its words stays where they were until light has reached it. The line itself can be removed at once.
 - The composer and the page become `position: relative` if they were static. `dispose()` undoes everything.

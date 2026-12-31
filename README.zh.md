@@ -188,6 +188,23 @@ getPrompt({ locale: 'zh', maps: true })                                         
 - 公共服务靠捐助运行，每秒只允许一次请求。[先读使用规则](packages/map/README.zh.md#公共服务的使用规则)，用户较多时改用自己的服务器。
 - 中国大陆可以[另接高德](packages/map/README.zh.md#中国大陆接入高德)，使用自己的 Key，增加评分、人均、营业时间、地铁和路况。
 
+## 公式
+
+推导逐步播放，字母移动到各自的新位置。公式可以直接使用：拖动一个量，结果随之变化，也可以改求其他任何一个。图像显示每个字母的作用。正文里的 LaTeX 同样会排版。
+
+```sh
+npm install @tideglow/math
+```
+
+```ts
+import { createMath } from '@tideglow/math'
+
+createUI({ math: createMath(), /* … */ })      // 页面
+getPrompt({ locale: 'zh', math: true })        // 告知模型
+```
+
+[KaTeX](https://katex.org) 和字体都在包内，出现第一个公式时加载，不需要服务器，也不向任何地方发请求。详见 [packages/math](packages/math/README.zh.md)。
+
 ## 单独使用光
 
 `@tideglow/light` 没有依赖，也与模型无关。光充满输入框，等待时低低停在上沿，回答到达时上涨，普通文字和任意 HTML 都可以从光里出现。
@@ -219,6 +236,8 @@ light.reveal(cards)               // 任意 HTML 也可以
 | `@tideglow/ui` | 520 KB | 138 KB |
 | 照片查找，使用时才需要 | 7 KB | 3 KB |
 | `@tideglow/map`，使用时才需要 | 167 KB | 59 KB |
+| `@tideglow/math`，使用时才需要 | 77 KB | 30 KB |
+| KaTeX 和基本字体，出现第一个公式时加载 | 363 KB | 144 KB |
 | 引擎，出现第一个界面时加载 | 1.2 MB | 404 KB |
 
 已在 Chrome 和 Edge 中检查，并用 Chrome 的手机模拟检查了窄屏和触摸。Firefox、Safari 和真实手机尚未检查。
