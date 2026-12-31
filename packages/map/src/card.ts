@@ -1,5 +1,6 @@
 // What all map cards share: a line with the title, the map, and whatever belongs below it. More is shown when more is known; what is not known
 // takes no place. The card lies outside the frame, but in the same element (layer.ts), so it need not follow when the page scrolls.
+import type { Credit } from './options'
 import { motionOn } from './motion'
 import { Atlas, type Nook, pass, type Setup } from './atlas'
 import { Renew } from './corner'
@@ -57,10 +58,6 @@ export interface CardEnv {
   from: Ahead | null
 }
 /** What a card leaves to the next one, when another tab is opened */
-export interface Credit {
-  name: string
-  url: string
-}
 export interface Ahead {
   city?: string
   nook: Nook

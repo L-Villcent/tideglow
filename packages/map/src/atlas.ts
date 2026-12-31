@@ -7,7 +7,8 @@
 import type { GeoJSONSource, Map as GlMap } from 'maplibre-gl'
 import { motionOn } from './motion'
 import { clamp, frame, merc, type Pad, type Pos } from './geo'
-import { ALT, baseLayers, inkOf, mapStyle, NONE, type Tiles } from './style'
+import type { Tiles } from './options'
+import { ALT, baseLayers, inkOf, mapStyle, NONE } from './style'
 import { type Gl, gl } from './load'
 
 /** Awake at the same time, at most; never one in view */

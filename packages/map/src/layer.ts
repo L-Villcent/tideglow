@@ -6,7 +6,8 @@
 // spot): the light works through the shadows like everything else in the frame, and when it is a shadow's turn the real part appears.
 import type { CardLayer, CardShape, CardsPort } from '@tideglow/ui'
 import type { Nook, Setup } from './atlas'
-import type { Ahead, Card, CardEnv, Credit } from './card'
+import type { Ahead, Card, CardEnv } from './card'
+import type { Credit } from './options'
 import { EASE, el } from './dom'
 import css from './map.css'
 import { Near } from './near'

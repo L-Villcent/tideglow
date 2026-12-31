@@ -73,6 +73,13 @@ for (const o of out) {
 // Types
 const tsc = join(HERE, 'node_modules/typescript/bin/tsc')
 for (const p of ['light', 'ui', 'map']) execFileSync(process.execPath, [tsc, '-p', join(HERE, 'packages', p)], { stdio: 'inherit' })
+// Projects that follow the rules of Node to the letter want the whole name of a file in there: './card' → './card.js'
+const typed = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) {
+  const at = join(d, f.name)
+  if (f.isDirectory()) typed(at)
+  else if (f.name.endsWith('.d.ts')) writeFileSync(at, readFileSync(at, 'utf8').replace(/(\bfrom |\bimport\()(['"])(\.[^'"]*)\2/g, (_, a, q, to) => a + q + (existsSync(join(d, to + '.d.ts')) ? to + '.js' : existsSync(join(d, to, 'index.d.ts')) ? to + '/index.js' : to) + q))
+} }
+for (const p of ['light', 'ui', 'map']) typed(join(HERE, 'packages', p, 'dist'))
 // Licences of everything that ended up in the files of a package. This one has its licence only in its source
 const MIT = (who) => `The MIT License\n\nCopyright (c) ${who}\n\n` + readFileSync(join(HERE, 'LICENSE'), 'utf8').replace(/\r\n/g, '\n').replace(/^[\s\S]*?\n(?=Permission)/, '')
 const NO_FILE = { 'qrcode-generator': MIT('2009 Kazuhiko Arase') }
