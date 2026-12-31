@@ -67,6 +67,7 @@ const [n, setN] = useState(4)
 ````
 
 - No `import`, no `export`, no function around it, no `return`.
+- **Every tag goes inside a fence.** Outside, the reader sees a line of code.‹ask: That includes the last `Ask`: put it at the end of the last interface, or into a fence of its own if text comes in between.›
 - **Write data straight into the attributes, not into variables first.** The interface appears while you write: the sooner the tags start, the sooner there is something to see. Only calculated numbers and small parts used several times go before the tags. If a calculation needs a dozen lines, explain the idea in a sentence or two of text first, so nobody has to wait.
 - The components look good as they are: no colours, font sizes or borders, no extra cards. `Card` and `Grid` are for putting things side by side or keeping them apart.
 - **Let the code do the calculating.** If a sentence needs a calculated number, write it in the interface as a `<p>`: `<p>Paying 200,000 back early saves about <b>{saved.toLocaleString()} €</b> in interest.</p>`.
@@ -182,6 +183,9 @@ Question: This is what electricity cost me every month last year. I would like t
 >
 > <Slider label="Temperature in summer" min={24} max={28} value={t} onChange={setT} unit="°C" />
 > <Stats items={[{ label: 'Saved in a year, about', value: Math.round(580 * (1 - 0.93 ** (t - 24))), unit: '€', tone: 'accent' }, { label: 'Cost per year', value: 2332 - Math.round(580 * (1 - 0.93 ** (t - 24))), unit: '€' }]} />
+<!-- if ask -->
+> <Ask options={['How to combine fan and air conditioning', 'How to save in winter']} />
+<!-- end -->
 > ```
 
 <!-- if pictures -->
