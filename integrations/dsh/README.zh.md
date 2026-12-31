@@ -22,12 +22,12 @@
 1. 打开 DSH 侧栏的**插件**，点**添加插件**，粘贴下面的地址，安装后选择启用：
 
    ```
-   https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.1.0/dsh-tideglow.tgz
+   https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.3.1/dsh-tideglow.tgz
    ```
 
 2. 完全退出 DSH，再重新打开。
 
-连不上 GitHub 时，用浏览器在 [Releases](https://github.com/L-Villcent/tideglow/releases/tag/dsh-v3.1.0) 下载 `dsh-tideglow.tgz`，然后在**添加插件**里填这个文件在本机的完整路径。安装后不要移动或删除它。
+连不上 GitHub 时，用浏览器在 [Releases](https://github.com/L-Villcent/tideglow/releases/tag/dsh-v3.3.1) 下载 `dsh-tideglow.tgz`，然后在**添加插件**里填这个文件在本机的完整路径。安装后不要移动或删除它。
 
 **更新**：在插件页卸载，再用上面的地址重新安装。这里的地址始终是当前版本。
 
@@ -37,19 +37,21 @@
 
 - **滑块、勾选、表单**可以直接操作，不再请求模型。改动存在本机，重新打开对话还在。
 - **回答里的问题按钮**会直接发出下一条消息。输入框里有草稿或附件时不会发，会提示先处理草稿。
-- **输入框右侧的波浪按钮**是设置：
+- **输入框右侧的波浪按钮**是当前对话的开关。关掉后光会熄灭，从下一条消息起只用文字回答。新对话总是打开的。
+
+按 **Ctrl+U**（macOS 是 ⌘U）和点按钮一样。在浏览器里用 DSH 时是 Ctrl+Alt+U（⌥⌘U）。可以在 DSH 的快捷键设置里改。
+
+其余选项在 DSH 的**设置 → Tideglow**：
 
 | | |
 |---|---|
-| 在回答里画界面 | 只管当前会话，下一条消息起生效 |
+| 新对话页面的光 | 关闭、框内、外发光、描边。只在这台设备上生效 |
+| 对话页面的光 | 同样四种，和新对话页面分开选。选「关闭」时，回答也不从光里出来 |
 | 真实照片 | 默认关闭。打开后，照片的名称会发给维基百科 |
-| 流光 | 这台设备上的所有会话。样子有框内、外发光、描边三种 |
-
-也可以输入命令 `/tideglow-mode auto|off [pictures|no-pictures]`。
 
 ## 需要知道的
 
-- 给模型的说明约 9,000 token，每次对话都会带上。内容固定，可以缓存；关掉「在回答里画界面」后不再带。
+- 给模型的说明约 9,000 token，每次对话都会带上。内容固定，可以缓存。发第一条消息前就关掉 Tideglow，这个对话不会带上它；中途再关，它仍留在对话里，模型只是不再画界面。
 - 模型写的代码在沙箱里运行，没有网络，也碰不到 DSH 的页面。[详细说明](https://github.com/L-Villcent/tideglow/blob/main/README.zh.md#运行模型写的代码是否安全)
 - 插件替换了 DSH 显示回答的那一部分。它出错时，DSH 会自动换回自己的显示方式。DSH 仍是预览版，升级后如果显示不对，先停用本插件，再[告诉我们](https://github.com/L-Villcent/tideglow/issues)。
 - 已在 Windows 上的 DSH 0.4.0-rc.2 中检查，macOS 和 Linux 尚未检查。
@@ -70,7 +72,9 @@ npm test
 | `src/answer.jsx` | 显示回答 |
 | `src/glow.js` | 接上 Tideglow 和光 |
 | `src/mend.js` | 模型漏写代码围栏时补上 |
-| `src/composer.jsx` | 输入框旁的按钮和设置 |
+| `src/composer.jsx` | 输入框的光和旁边的开关 |
+| `src/settings.jsx` | 设置里的 Tideglow 页 |
+| `src/shortcut.js` | 快捷键 |
 | `src/host.js` | 给模型的说明、命令、每个会话的开关 |
 
 ## 许可

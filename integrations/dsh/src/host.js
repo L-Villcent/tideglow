@@ -1,12 +1,17 @@
 // What the model has to know, and the switch for it. The whole guide goes into the system prompt, as Tideglow means it:
 // a model that first has to load a skill rarely draws, and draws worse. It never changes, so providers cache it.
 import { getPrompt } from '@tideglow/ui/prompt'
+import z from '@deepseek-ai/schemastery'
 import { array, boolean, enum as choices, nullable, object, string } from 'zod/mini'
 
 export const inject = ['systemPrompt', 'sessionProjections', 'commands']
 
+/** Shown and changed on the settings page (src/settings.jsx). `volatile`: takes effect without a restart */
+export const Config = z.object({ pictures: z.boolean().default(false).volatile() })
+
 const NAME = 'tideglow-mode'
-// `enhanced` is from version 2 and lives on in the logs of older sessions; it means the same as `auto` now
+// `enhanced` is from version 2 and `pictures` from before 3.3. Both live on in the logs of older sessions and mean nothing now:
+// photos follow the setting alone, so that switching them off there is enough
 const mode = choices(['auto', 'off', 'enhanced'])
 const view = object({ mode, pictures: boolean() })
 const state = object({ value: view, pending: array(object({ id: string(), mode, pictures: nullable(boolean()) })) })
@@ -42,7 +47,11 @@ export function guide(pictures) {
   return guides.get(pictures)
 }
 
-export async function apply(ctx) {
+const OFF = '用户关掉了 Tideglow：只用文字和普通 Markdown 回答，不要写 tideglow 围栏。'
+
+export async function apply(ctx, config) {
+  // The page in the settings is our own
+  ctx.inject(['settings'], (child) => child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)))
   const projection = await ctx.sessionProjections.register({
     key: 'tideglowMode', stateVersion: 1, stateSchema: state,
     init: () => ({ value: { mode: 'auto', pictures: false }, pending: [] }),
@@ -51,23 +60,37 @@ export async function apply(ctx) {
   })
   ctx.commands.register({
     name: NAME, definitionId: 'dsh-tideglow/mode',
-    description: 'Tideglow：这个会话的回答里要不要画界面、用不用真实照片（照片的名字会发给维基百科）',
-    input: { hint: 'auto | off  [pictures | no-pictures]' },
+    description: 'Tideglow：打开或关闭这个对话的界面和流光',
+    input: { hint: 'auto | off' },
     handler: ({ rawInput }) => {
       const ask = parse(rawInput)
-      if (!ask) return { kind: 'error', text: '用法：/tideglow-mode auto|off [pictures|no-pictures]' }
-      const photos = ask.pictures === null ? '' : ask.pictures ? '，用真实照片' : '，不用照片'
-      return { kind: 'success', text: ask.mode === 'off' ? 'Tideglow：不画界面' : `Tideglow：在回答里画界面${photos}` }
+      if (!ask) return { kind: 'error', text: '用法：/tideglow-mode auto|off' }
+      return { kind: 'success', text: ask.mode === 'off' ? 'Tideglow：不画界面' : 'Tideglow：在回答里画界面' }
     },
   })
+  const words = (session) => {
+    if (!session || ['subagent', 'side'].includes(session.header?.origin)) return ''
+    return projection.stateOf(session).value.mode === 'off' ? OFF : guide(config?.pictures?.get() === true)
+  }
   ctx.systemPrompt.section({
     name: 'tideglow', order: 9500, interpolate: false,
     replacement: '回答里画界面的说明有变化，以下面为准。',
     retirement: 'Tideglow 已停用，不要再写 tideglow 围栏。',
-    text: ({ session }) => {
-      if (!session || ['subagent', 'side'].includes(session.header?.origin)) return ''
-      const { mode, pictures } = projection.stateOf(session).value
-      return mode === 'off' ? '用户关掉了 Tideglow：只用文字和普通 Markdown 回答，不要写 tideglow 围栏。' : guide(pictures)
-    },
+    text: ({ session }) => words(session),
+  })
+  // In some modes of DSH (chat, minimal) the persona is `complete`: it is the whole system prompt, and every section is left out.
+  // There the guide goes along as runtime context, which DSH sends when it changes. `required`, or those modes drop it, too
+  const alone = new WeakSet()
+  const beside = ({ session }) => (session && alone.has(session) ? words(session) : '')
+  ctx.systemPrompt.context({ name: 'tideglow', order: 9500, required: true, interpolate: false, text: beside })
+  ctx.on('system-prompt/assemble', async (_, context, next) => {
+    const assembly = await next()
+    const { session } = context
+    if (!session) return assembly
+    if (assembly.sections.some((s) => s.complete)) alone.add(session)
+    else alone.delete(session)
+    const mine = assembly.contexts.find((c) => c.name === 'tideglow')
+    if (mine) mine.text = beside(context)
+    return assembly
   })
 }

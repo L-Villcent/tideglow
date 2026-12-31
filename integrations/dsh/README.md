@@ -22,12 +22,12 @@ You need DSH 0.4 (0.4.0-rc.2 or later).
 1. Open **Plugins** in the sidebar of DSH, choose to add a plugin, paste this address, and enable it once it is installed:
 
    ```
-   https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.1.0/dsh-tideglow.tgz
+   https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.3.1/dsh-tideglow.tgz
    ```
 
 2. Quit DSH completely and open it again.
 
-If DSH cannot reach GitHub, download `dsh-tideglow.tgz` from [Releases](https://github.com/L-Villcent/tideglow/releases/tag/dsh-v3.1.0) in your browser and enter the full path of the file instead. Keep the file where it is afterwards.
+If DSH cannot reach GitHub, download `dsh-tideglow.tgz` from [Releases](https://github.com/L-Villcent/tideglow/releases/tag/dsh-v3.3.1) in your browser and enter the full path of the file instead. Keep the file where it is afterwards.
 
 **To update**, uninstall it on the plugin page and install it again from the address above, which always names the current version.
 
@@ -37,19 +37,21 @@ Just ask. The model draws where it helps.
 
 - **Sliders, checklists and forms** work right in the answer, without asking the model again. What you changed is kept on this device.
 - **Question buttons** in an answer send the next message. They never send while there is a draft or an attachment in the message box.
-- **The wave button** next to the message box has the settings:
+- **The wave button** next to the message box switches Tideglow for this conversation. When it is off, the light goes out and answers are plain text from the next message on. New conversations always start with it on.
+
+**Ctrl+U** (⌘U on macOS) does the same as the button. In a browser it is Ctrl+Alt+U (⌥⌘U). You can change it in the shortcut settings of DSH.
+
+Everything else is in **Settings → Tideglow** in DSH:
 
 | | |
 |---|---|
-| Interfaces in answers | this session, from the next message on |
+| Light on the new conversation page | off, inside, glow or edge, on this device only |
+| Light on the conversation page | the same four, chosen separately. When off, answers do not come out of light either |
 | Real photos | off by default. When on, names of photos are sent to Wikipedia |
-| Light | all sessions on this device, with three looks |
-
-The command `/tideglow-mode auto|off [pictures|no-pictures]` does the same for a session.
 
 ## Good to know
 
-- The guide for the model is about 9,000 tokens and goes with every conversation. It never changes, so it can be cached, and it is left out when interfaces are off. The guide and the replies of the command are in Chinese; answers follow the language of your question.
+- The guide for the model is about 9,000 tokens and goes with every conversation. It never changes, so it can be cached. Switch Tideglow off before the first message and the conversation goes without it; switched off later, the guide stays in the conversation and the model just stops drawing. The guide is in Chinese; answers follow the language of your question.
 - Code written by the model runs in a sandbox, without network and without access to the page. [Details](https://github.com/L-Villcent/tideglow/blob/main/packages/ui/README.md#is-it-safe-to-run-what-a-model-writes)
 - The plugin takes the place of the part of DSH that shows answers. If it crashes, DSH goes back to its own. DSH is still a preview: if answers look wrong after an update, disable the plugin and [tell us](https://github.com/L-Villcent/tideglow/issues).
 - Checked with DSH 0.4.0-rc.2 on Windows. macOS and Linux have not been checked yet.

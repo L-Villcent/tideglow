@@ -62,7 +62,7 @@ Markdown 渲染、颜色、字体和保存位置都可以换成自己的，见[�
 [DeepSeek Harness](integrations/dsh/README.zh.md)（DSH）有现成的插件，不需要写代码。打开侧栏的**插件**，点**添加插件**，粘贴下面的地址，启用后完全退出 DSH 再打开：
 
 ```
-https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.1.0/dsh-tideglow.tgz
+https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.3.1/dsh-tideglow.tgz
 ```
 
 <p align="center">

@@ -1,6 +1,6 @@
 {
   "name": "dsh-tideglow",
-  "version": "3.1.0",
+  "version": "3.3.1",
   "type": "module",
   "description": "Tideglow for DeepSeek Harness (DSH): answers arrive as light and turn into interfaces you can use",
   "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "deepseek", "tideglow", "generative-ui"],
@@ -10,6 +10,7 @@
   "bugs": "https://github.com/L-Villcent/tideglow/issues",
   "repository": { "type": "git", "url": "git+https://github.com/L-Villcent/tideglow.git", "directory": "integrations/dsh/bundle" },
   "engines": { "dsh": "^0.4.0-rc.2" },
+  "peerDependencies": { "@deepseek-ai/schemastery": "^3.21.0" },
   "exports": { ".": "./index.js", "./client": "./client.js", "./icon": "./icon.svg", "./locale/*.json": "./locale/*.json", "./package.json": "./package.json" },
   "files": ["index.js", "client.js", "locale/*.json", "icon.svg", "cordis.patch.yml", "licenses", "LICENSE", "README.md"],
   "dsh": {

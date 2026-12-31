@@ -62,7 +62,7 @@ With Vite 6 or 7, one more line [tells it where the engine is](packages/ui/READM
 For [DeepSeek Harness](integrations/dsh) (DSH) there is a finished plugin, nothing to program. Open **Plugins** in its sidebar, add this address, then quit DSH and open it again:
 
 ```
-https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.1.0/dsh-tideglow.tgz
+https://github.com/L-Villcent/tideglow/releases/download/dsh-v3.3.1/dsh-tideglow.tgz
 ```
 
 <p align="center">
